@@ -1,0 +1,8 @@
+<div class="flex bg-transparent min-h-screen">
+  <app-sidebar [items]="navItems" roleName="Student"></app-sidebar>
+  <main class="flex-1 min-w-0 overflow-y-auto p-8">
+    <div class="max-w-7xl mx-auto">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>

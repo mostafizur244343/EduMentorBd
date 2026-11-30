@@ -1,0 +1,197 @@
+@if (isLoading()) {
+  <div class="flex min-h-[60vh] flex-col items-center justify-center">
+    <div class="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-indigo-500/20 border-t-indigo-500"></div>
+    <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Loading Admin Insights...</p>
+  </div>
+} @else {
+  @if (data(); as d) {
+  <div class="mx-auto max-w-6xl space-y-10 pb-20">
+    <!-- Header -->
+    <div>
+      <h1 class="text-4xl font-black italic text-slate-900">Platform Overview</h1>
+      <p class="mt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Platform Administration &amp; Analytics</p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+      @for (stat of stats(); track stat.label) {
+        <div class="glass-card group p-8 transition-all hover:border-indigo-500/30">
+          <div class="mb-4 flex items-center justify-between">
+            <div class="rounded-xl p-3 {{ stat.iconBg }} {{ stat.iconColor }}">
+              <app-icon [name]="stat.icon" [size]="24" />
+            </div>
+            <span class="flex items-center gap-1 rounded-lg bg-emerald-500/10 px-2 py-1 text-[10px] font-black text-emerald-600">
+              +12% <app-icon name="ArrowUpRight" [size]="10" />
+            </span>
+          </div>
+          <p class="mb-2 text-[10px] font-black uppercase leading-none tracking-widest text-slate-500">{{ stat.label }}</p>
+          <h3 class="text-2xl font-black italic tracking-tight text-slate-900">{{ stat.value }}</h3>
+        </div>
+      }
+    </div>
+
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+      <!-- Growth Analytics: CSS bar chart (React used a recharts AreaChart; no chart lib here) -->
+      <div class="glass-card p-8 lg:col-span-2">
+        <div class="mb-10 flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-600">
+              <app-icon name="Activity" [size]="24" />
+            </div>
+            <div>
+              <h2 class="text-xl font-black uppercase italic tracking-tight text-slate-900">Growth Analytics</h2>
+              <p class="text-[10px] font-black uppercase tracking-widest text-slate-500">Enrollment &amp; Revenue trends</p>
+            </div>
+          </div>
+        </div>
+
+        @if (topCoursesChart().length > 0) {
+          <div class="flex h-[280px] items-end gap-4 border-b border-slate-200 pb-2">
+            @for (course of topCoursesChart(); track course.courseId) {
+              <div class="flex flex-1 flex-col items-center gap-2">
+                <span class="text-[10px] font-black text-indigo-600">৳{{ course.revenue.toLocaleString() }}</span>
+                <div
+                  class="w-full max-w-16 rounded-t-lg bg-gradient-to-t from-indigo-600 to-indigo-400"
+                  [style.height.%]="course.heightPct"
+                  [title]="course.title + ' — ৳' + course.revenue.toLocaleString()"
+                ></div>
+                <span class="w-full truncate text-center text-[10px] font-bold text-slate-500" [title]="course.title">
+                  {{ course.title.split(' ')[0] }}
+                </span>
+              </div>
+            }
+          </div>
+          <p class="mt-3 text-center text-[10px] font-bold uppercase tracking-widest text-slate-400">
+            Revenue by top course
+          </p>
+        } @else {
+          <div class="flex h-[280px] items-center justify-center">
+            <p class="text-[10px] font-black uppercase tracking-widest text-slate-500">No course revenue data yet</p>
+          </div>
+        }
+      </div>
+
+      <!-- Top Performing Courses -->
+      <div class="glass-card p-8">
+        <h2 class="mb-8 text-xl font-black uppercase italic tracking-tight text-slate-900">Top Programs</h2>
+        <div class="space-y-6">
+          @for (course of d.topCourses.slice(0, 5); track course.courseId) {
+            <div class="group flex cursor-pointer items-center justify-between">
+              <div class="flex items-center gap-4">
+                <div class="h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+                  <img [src]="thumbnail(course.thumbnailUrl)" alt="" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                </div>
+                <div>
+                  <h4 class="line-clamp-1 text-sm font-bold italic text-slate-800">{{ course.title }}</h4>
+                  <div class="mt-1 flex items-center gap-3">
+                    <p class="text-[10px] font-black uppercase text-slate-500">{{ course.enrollmentCount }} STU</p>
+                    <div class="h-1 w-1 rounded-full bg-slate-300"></div>
+                    <p class="text-[10px] font-black uppercase text-emerald-600">৳{{ course.revenue.toLocaleString() }}</p>
+                  </div>
+                </div>
+              </div>
+              <app-icon name="ChevronRight" [size]="16" class="text-slate-300 transition-colors group-hover:text-indigo-500" />
+            </div>
+          } @empty {
+            <p class="text-sm text-slate-500">No top courses yet.</p>
+          }
+        </div>
+        <a routerLink="/admin/approvals" class="mt-10 flex h-12 w-full items-center justify-center rounded-xl border border-slate-300 text-[10px] font-black uppercase tracking-widest text-slate-600 transition-colors hover:border-indigo-500/50 hover:text-indigo-600">
+          View All Courses
+        </a>
+      </div>
+    </div>
+
+    <!-- System Health -->
+    <div class="glass-card flex flex-col items-start justify-between gap-4 p-8 md:flex-row md:items-center">
+      <div class="flex items-center gap-4">
+        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600">
+          <app-icon name="Activity" [size]="24" />
+        </div>
+        <div>
+          <h2 class="text-xl font-black uppercase italic tracking-tight text-slate-900">System Health</h2>
+          <p class="text-[10px] font-black uppercase tracking-widest text-slate-500">Platform status &amp; uptime</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-6">
+        <span
+          class="flex items-center gap-2 rounded-lg border px-4 py-1.5 text-[10px] font-black uppercase tracking-widest"
+          [class]="d.systemHealth.status === 'Healthy' || d.systemHealth.status === 'OK'
+            ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600'
+            : 'border-amber-500/20 bg-amber-500/10 text-amber-600'"
+        >
+          <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-current"></span>
+          {{ d.systemHealth.status }}
+        </span>
+        <span class="text-sm font-bold text-slate-700">Uptime: {{ d.systemHealth.uptimePercentage }}%</span>
+      </div>
+    </div>
+
+    <!-- Recent Users Table -->
+    <div class="glass-card overflow-hidden">
+      <div class="flex items-center justify-between border-b border-slate-200 p-8">
+        <div>
+          <h2 class="text-xl font-black uppercase italic tracking-tight text-slate-900">Recent Signups</h2>
+          <p class="mt-1 text-[10px] font-black uppercase tracking-widest text-slate-500">Latest platform users</p>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead>
+            <tr class="bg-slate-50">
+              <th class="px-8 py-5 text-left text-[10px] font-black uppercase tracking-widest text-slate-500">User</th>
+              <th class="px-8 py-5 text-left text-[10px] font-black uppercase tracking-widest text-slate-500">Role</th>
+              <th class="px-8 py-5 text-left text-[10px] font-black uppercase tracking-widest text-slate-500">Joined On</th>
+              <th class="px-8 py-5 text-left text-[10px] font-black uppercase tracking-widest text-slate-500">Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (user of d.recentUsers.slice(0, 5); track user.userId) {
+              <tr class="group transition-colors hover:bg-slate-50">
+                <td class="px-8 py-6">
+                  <div class="flex items-center gap-4">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-xs font-black text-indigo-600">
+                      {{ initial(user.fullName) }}
+                    </div>
+                    <div>
+                      <p class="text-sm font-bold text-slate-800">{{ user.fullName }}</p>
+                      <p class="text-[11px] font-medium text-slate-500">{{ user.email }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-8 py-6">
+                  <span
+                    class="rounded-lg border px-3 py-1 text-[10px] font-black uppercase tracking-widest"
+                    [class]="roleOf(user) === 'Admin'
+                      ? 'border-amber-500/20 bg-amber-500/10 text-amber-600'
+                      : roleOf(user) === 'Teacher'
+                        ? 'border-indigo-500/20 bg-indigo-500/10 text-indigo-600'
+                        : 'border-slate-500/20 bg-slate-500/10 text-slate-500'"
+                  >
+                    {{ roleOf(user) }}
+                  </span>
+                </td>
+                <td class="px-8 py-6 text-[11px] font-bold text-slate-500">{{ formatDate(user.createdAt) }}</td>
+                <td class="px-8 py-6">
+                  <span class="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest" [class]="user.isActive ? 'text-emerald-600' : 'text-rose-500'">
+                    <span class="h-1.5 w-1.5 animate-pulse rounded-full" [class]="user.isActive ? 'bg-emerald-500' : 'bg-rose-500'"></span>
+                    {{ user.isActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="px-8 py-12 text-center text-sm text-slate-500">No recent users yet.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+} @else {
+  <div class="flex min-h-[60vh] flex-col items-center justify-center">
+    <p class="text-sm font-bold text-slate-500">Could not load dashboard data.</p>
+  </div>
+  }
+}

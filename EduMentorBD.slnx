@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="EduMentorBD.Application/EduMentorBD.Application.csproj" Id="98b47897-6297-4328-a27d-56098ab6ae56" />
+  <Project Path="EduMentorBD.Domain/EduMentorBD.Domain.csproj" Id="961dcdd9-0710-4263-a2da-47dd52c2f4fe" />
+  <Project Path="EduMentorBD.Infrastructure/EduMentorBD.Infrastructure.csproj" Id="3393fee1-0963-49ac-952e-319ffcc98cd7" />
+  <Project Path="EduMentorBD/EduMentorBD.csproj" />
+</Solution>

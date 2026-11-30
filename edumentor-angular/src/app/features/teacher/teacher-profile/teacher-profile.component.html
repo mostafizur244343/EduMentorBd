@@ -1,0 +1,97 @@
+@if (loading()) {
+  <div class="flex flex-col items-center justify-center min-h-[60vh]">
+    <div class="w-12 h-12 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin mb-4"></div>
+    <p class="text-slate-500 font-bold uppercase tracking-widest text-[10px]">Loading profile...</p>
+  </div>
+} @else {
+  <div class="max-w-4xl mx-auto space-y-10 pb-20">
+    <!-- Header with avatar -->
+    <div class="glass-card p-10 flex flex-col sm:flex-row items-center gap-8">
+      <div class="w-24 h-24 rounded-3xl bg-indigo-600 text-white flex items-center justify-center text-4xl font-black shadow-lg shadow-indigo-600/20 overflow-hidden shrink-0">
+        @if (form.profilePictureUrl) {
+          <img [src]="thumb(form.profilePictureUrl)" [alt]="form.fullName" class="w-full h-full object-cover" />
+        } @else {
+          {{ initial() }}
+        }
+      </div>
+      <div class="text-center sm:text-left">
+        <h1 class="text-3xl font-black text-slate-900">{{ form.fullName || 'Teacher' }}</h1>
+        <p class="text-indigo-600 font-black uppercase tracking-widest text-[10px] mt-1">{{ form.specialization || 'Professional Instructor' }}</p>
+        @if (form.email) {
+          <p class="text-slate-500 font-bold text-sm mt-2 flex items-center gap-2 justify-center sm:justify-start">
+            <app-icon name="Mail" [size]="14"></app-icon> {{ form.email }}
+          </p>
+        }
+        @if (form.experienceYears != null) {
+          <p class="text-slate-500 font-bold text-sm mt-1 flex items-center gap-2 justify-center sm:justify-start">
+            <app-icon name="Briefcase" [size]="14"></app-icon> {{ form.experienceYears }} years of experience
+          </p>
+        }
+      </div>
+    </div>
+
+    <form (ngSubmit)="save()" class="glass-card p-10 space-y-8">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 flex items-center justify-center">
+          <app-icon name="UserCircle" [size]="18"></app-icon>
+        </div>
+        <h3 class="text-xl font-bold text-slate-900">Edit Profile</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="space-y-1.5">
+          <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Full Name *</label>
+          <input type="text" required [(ngModel)]="form.fullName" name="fullName" class="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-bold" />
+        </div>
+        <div class="space-y-1.5">
+          <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Email</label>
+          <input type="email" [(ngModel)]="form.email" name="email" class="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-bold" />
+        </div>
+        <div class="space-y-1.5">
+          <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Phone Number</label>
+          <input type="tel" [(ngModel)]="form.phoneNumber" name="phoneNumber" placeholder="+880 ..." class="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-bold" />
+        </div>
+        <div class="space-y-1.5">
+          <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Specialization</label>
+          <input type="text" [(ngModel)]="form.specialization" name="specialization" placeholder="e.g., Mathematics, Physics" class="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-bold" />
+        </div>
+        <div class="space-y-1.5">
+          <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Experience (years)</label>
+          <input type="number" min="0" [(ngModel)]="form.experienceYears" name="experienceYears" class="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-bold" />
+        </div>
+        <div class="space-y-1.5">
+          <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Qualification</label>
+          <input type="text" [(ngModel)]="qualification" name="qualification" placeholder="e.g., M.Sc. in Mathematics" class="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-bold" />
+        </div>
+        <div class="space-y-1.5">
+          <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Profile Picture URL</label>
+          <input type="text" [(ngModel)]="form.profilePictureUrl" name="profilePictureUrl" placeholder="https://..." class="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none" />
+        </div>
+        <div class="space-y-1.5">
+          <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Resume / CV URL</label>
+          <input type="text" [(ngModel)]="form.resumeUrl" name="resumeUrl" placeholder="https://..." class="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none" />
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Bio</label>
+        <textarea [(ngModel)]="form.bio" name="bio" placeholder="Tell students about yourself, your teaching style and background..." class="w-full min-h-[120px] bg-white border border-slate-200 rounded-2xl p-6 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-medium resize-none"></textarea>
+      </div>
+
+      @if (form.resumeUrl) {
+        <div>
+          <a [href]="form.resumeUrl" target="_blank" rel="noopener" class="text-indigo-600 text-sm font-bold inline-flex items-center gap-2 hover:underline">
+            <app-icon name="FileText" [size]="16"></app-icon> View current resume / CV
+          </a>
+        </div>
+      }
+
+      <div class="flex items-center justify-end gap-6 pt-4 border-t border-slate-100">
+        <button type="button" (click)="resetForm()" class="text-slate-500 hover:text-slate-900 uppercase font-black text-[10px] tracking-widest h-12 px-6">Discard Changes</button>
+        <button type="submit" [disabled]="saving()" class="btn-primary h-12 px-10 rounded-xl inline-flex items-center gap-2 disabled:opacity-60">
+          <app-icon name="Save" [size]="18"></app-icon> {{ saving() ? 'Saving...' : 'Save Profile' }}
+        </button>
+      </div>
+    </form>
+  </div>
+}

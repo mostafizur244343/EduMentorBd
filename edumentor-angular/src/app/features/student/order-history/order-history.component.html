@@ -1,0 +1,74 @@
+<div class="space-y-10">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-3xl font-bold text-slate-900">Purchase History</h1>
+      <p class="text-slate-500 font-medium">Manage your enrollments and payments</p>
+    </div>
+    <div class="w-12 h-12 bg-indigo-600/10 text-indigo-600 rounded-2xl flex items-center justify-center border border-indigo-500/20 shadow-lg shadow-indigo-500/5">
+      <app-icon name="History" [size]="24"></app-icon>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="space-y-4">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="glass-card h-32 animate-pulse"></div>
+      }
+    </div>
+  } @else if (orders().length === 0) {
+    <div class="glass-card py-24 flex flex-col items-center justify-center text-center">
+      <div class="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center text-slate-400 mb-6">
+        <app-icon name="ShoppingBag" [size]="40"></app-icon>
+      </div>
+      <h3 class="text-xl font-bold text-slate-900 mb-2">No orders found</h3>
+      <p class="text-slate-500 mb-8 max-w-sm">You haven't made any purchases yet. Your course enrollments will appear here.</p>
+      <a routerLink="/courses" class="btn-primary">Browse Courses</a>
+    </div>
+  } @else {
+    <div class="glass-card overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200">
+              <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-slate-500">Course</th>
+              <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-slate-500">Payment Method</th>
+              <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-slate-500">Transaction ID</th>
+              <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-slate-500">Amount</th>
+              <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-slate-500">Status</th>
+              <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-slate-500">Reason</th>
+              <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-slate-500">Order Date</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (order of orders(); track order.id) {
+              @let config = statusConfig(order.status);
+              <tr class="hover:bg-slate-50 transition-colors">
+                <td class="px-6 py-4">
+                  <div class="flex items-center gap-3">
+                    <img [src]="thumbnail(order)" [alt]="order.courseTitle" class="w-14 h-10 object-cover rounded-lg bg-slate-100" />
+                    <div>
+                      <p class="font-bold text-slate-900">{{ order.courseTitle }}</p>
+                      <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Order #{{ order.id }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-4 text-slate-600 text-sm font-medium">{{ order.paymentMethod }}</td>
+                <td class="px-6 py-4 text-indigo-600 text-sm font-mono">{{ order.transactionId }}</td>
+                <td class="px-6 py-4 font-bold text-slate-900">৳{{ order.totalAmount }}</td>
+                <td class="px-6 py-4">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider" [ngClass]="config.classes">
+                    <app-icon [name]="config.icon" [size]="12"></app-icon> {{ config.label }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 text-sm text-slate-500 max-w-[180px] truncate" [title]="order.statusReason || ''">
+                  {{ order.statusReason || '—' }}
+                </td>
+                <td class="px-6 py-4 text-slate-600 text-sm">{{ formatDate(order.orderDate) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

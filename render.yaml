@@ -1,0 +1,25 @@
+# Render Blueprint — EduMentorBD API (free tier, Docker)
+# Fill the sync: false values in the Render dashboard after creating the
+# service from this repo. Do not commit real secrets here.
+services:
+  - type: web
+    name: edumentor-api
+    env: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: PORT
+        value: 8080
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: JwtSettings__Key
+        sync: false
+      - key: JwtSettings__Issuer
+        value: https://edumentor-api.onrender.com
+      - key: JwtSettings__Audience
+        value: https://edumentor-api.onrender.com
+      - key: AllowedOrigins
+        value: https://edumentorbd.vercel.app

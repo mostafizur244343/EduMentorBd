@@ -1,0 +1,120 @@
+@if (loading()) {
+  <div class="flex flex-col items-center justify-center h-[60vh]">
+    <div class="w-12 h-12 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin mb-4"></div>
+    <p class="text-slate-500 font-bold uppercase tracking-widest text-[10px]">Analyzing performance...</p>
+  </div>
+} @else if (data(); as result) {
+  <div class="max-w-5xl mx-auto py-10 px-6 space-y-10">
+    <div class="flex items-center justify-between">
+      <a routerLink="/student/exams" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-semibold text-sm hover:border-indigo-300">
+        <app-icon name="ArrowLeft" [size]="18"></app-icon> Back to Exams
+      </a>
+      <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Attempt ID: #{{ attemptId }}</span>
+    </div>
+
+    <!-- Summary Header Card -->
+    <div class="glass-card overflow-hidden">
+      <div class="grid grid-cols-1 md:grid-cols-3">
+        <div class="md:col-span-2 p-10 border-b md:border-b-0 md:border-r border-slate-200">
+          <h1 class="text-4xl font-bold text-slate-900 mb-2">{{ result.examTitle }}</h1>
+          <p class="text-slate-500 font-medium flex items-center gap-2 mb-8">
+            <app-icon name="Clock" [size]="16"></app-icon> Attempted on {{ formatDate(result.submittedAt) }}
+          </p>
+          <div class="flex gap-12">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2">Final Score</p>
+              <h3 class="text-3xl font-bold text-slate-900">{{ result.obtainedScore }} <span class="text-slate-400 font-normal">/ {{ result.totalScore }}</span></h3>
+            </div>
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2">Accuracy</p>
+              <h3 class="text-3xl font-bold" [ngClass]="isPassed() ? 'text-emerald-500' : 'text-rose-500'">{{ percentage() }}%</h3>
+            </div>
+          </div>
+        </div>
+        <div class="p-10 flex flex-col items-center justify-center text-center" [ngClass]="isPassed() ? 'bg-emerald-500/5' : 'bg-rose-500/5'">
+          <div class="w-20 h-20 rounded-full flex items-center justify-center mb-4 shadow-2xl" [ngClass]="isPassed() ? 'bg-emerald-500/20 text-emerald-500' : 'bg-rose-500/20 text-rose-500'">
+            @if (isPassed()) {
+              <app-icon name="Trophy" [size]="40"></app-icon>
+            } @else {
+              <app-icon name="Target" [size]="40"></app-icon>
+            }
+          </div>
+          <h2 class="text-2xl font-bold uppercase tracking-widest" [ngClass]="isPassed() ? 'text-emerald-500' : 'text-rose-500'">
+            {{ isPassed() ? 'Passed' : 'Failed' }}
+          </h2>
+          <p class="text-slate-500 text-xs font-bold mt-2 uppercase tracking-wider">
+            {{ isPassed() ? 'Congratulations on your success!' : 'Keep practicing to improve.' }}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Questions Breakdown -->
+    <div class="space-y-6">
+      <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-3">
+        <app-icon name="Info" [size]="24" class="text-indigo-500"></app-icon> Question Breakdown
+      </h2>
+
+      @for (q of result.questions; track $index; let i = $index) {
+        <div class="glass-card overflow-hidden">
+          <div class="px-8 py-5 border-b border-slate-200 flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Question {{ i + 1 }}</span>
+            <span class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider" [ngClass]="q.isCorrect ? 'bg-emerald-500/10 text-emerald-600' : 'bg-rose-500/10 text-rose-500'">
+              {{ q.isCorrect ? 'Correct' : 'Incorrect' }} ({{ q.isCorrect ? q.marks : 0 }}/{{ q.marks }})
+            </span>
+          </div>
+          <div class="p-8">
+            <h3 class="text-xl font-bold text-slate-900 mb-6 leading-relaxed">{{ q.questionText }}</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              @for (opt of q.options ?? []; track opt) {
+                <div
+                  class="p-4 rounded-2xl border flex items-center justify-between transition-all"
+                  [ngClass]="opt === q.correctAnswer ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600' : opt === q.studentAnswer && !q.isCorrect ? 'bg-rose-500/10 border-rose-500/30 text-rose-500' : 'bg-slate-50 border-slate-200 text-slate-500'"
+                >
+                  <span class="text-sm font-medium">{{ opt }}</span>
+                  <div class="shrink-0">
+                    @if (opt === q.correctAnswer) {
+                      <app-icon name="CheckCircle2" [size]="24" class="text-emerald-500"></app-icon>
+                    } @else if (opt === q.studentAnswer && !q.isCorrect) {
+                      <app-icon name="XCircle" [size]="24" class="text-rose-500"></app-icon>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+
+            @if (!q.isCorrect) {
+              <div class="mt-8 p-6 bg-emerald-500/5 rounded-2xl border border-emerald-500/10 flex items-center gap-4">
+                <div class="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-500 shrink-0">
+                  <app-icon name="CheckCircle2" [size]="20"></app-icon>
+                </div>
+                <div>
+                  <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-500/70 mb-1">Correct Answer</p>
+                  <p class="text-sm font-bold text-emerald-600">{{ q.correctAnswer }}</p>
+                </div>
+              </div>
+            }
+
+            @if (q.explanation) {
+              <div class="mt-6 p-6 bg-indigo-500/5 rounded-2xl border-l-4 border-indigo-500 flex items-start gap-4">
+                <div class="mt-1 text-indigo-500">
+                  <app-icon name="Info" [size]="20"></app-icon>
+                </div>
+                <div>
+                  <h6 class="text-xs font-bold uppercase tracking-widest text-indigo-600 mb-2">Explanation</h6>
+                  <p class="text-slate-500 text-sm leading-relaxed italic">{{ q.explanation }}</p>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+} @else {
+  <div class="glass-card p-12 text-center">
+    <h3 class="text-xl font-bold text-slate-900 mb-2">Result not found</h3>
+    <p class="text-slate-500 mb-6">We could not load the review for this attempt.</p>
+    <a routerLink="/student/exams" class="btn-primary">Back to Exams</a>
+  </div>
+}

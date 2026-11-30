@@ -1,0 +1,49 @@
+## .gitignore for EduMentorBD (.NET 10 + Angular + React)
+
+# ===== .NET / C# =====
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+*.log
+*.sqlite
+*.db
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# ASP.NET — secrets live in appsettings.example.json (placeholders) and in
+# environment variables on the host; never commit real connection strings
+# or JWT keys.
+appsettings.json
+appsettings.Development.json
+appsettings.Production.json
+
+# Logs / uploads (user content, not source)
+Logs/
+wwwroot/Uploads/
+
+# ===== Angular / React / Node =====
+node_modules/
+dist/
+.angular/
+npm-debug.log
+yarn-error.log
+
+# ===== IDE / OS =====
+.idea/
+.vscode/
+*.DS_Store
+Thumbs.db
+
+# ===== Build output =====
+build_output.txt
+err.txt

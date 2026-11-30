@@ -1,0 +1,41 @@
+<div class="min-h-screen bg-white pt-40 pb-24 px-6 overflow-hidden relative">
+  <div class="absolute top-0 left-0 w-full h-full pointer-events-none">
+    <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-purple-500/5 blur-[120px] rounded-full"></div>
+    <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-indigo-500/5 blur-[120px] rounded-full"></div>
+  </div>
+
+  <div class="max-w-4xl mx-auto relative z-10">
+    <div class="text-center mb-20">
+      <div class="inline-flex items-center gap-3 px-5 py-2 rounded-full bg-slate-900 text-white text-[10px] font-black uppercase tracking-[0.2em] mb-8 shadow-xl">
+        <app-icon name="Lock" [size]="14"></app-icon>
+        Data Privacy
+      </div>
+      <h1 class="text-5xl md:text-7xl font-black text-slate-900 mb-6 tracking-tight italic uppercase">Privacy <span class="text-purple-600">Policy</span></h1>
+      <p class="text-slate-400 font-bold italic text-sm">Last updated: {{ lastUpdated }}</p>
+    </div>
+
+    <div class="grid gap-8">
+      @for (section of sections; track section.title) {
+        <section class="bg-white p-10 rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/50 group hover:border-purple-600/30 transition-all flex flex-col md:flex-row gap-8 items-start">
+          <div class="w-20 h-20 shrink-0 rounded-[2rem] bg-purple-50 flex items-center justify-center text-purple-600 border border-purple-100 group-hover:scale-110 transition-transform">
+            <app-icon [name]="section.icon" [size]="20"></app-icon>
+          </div>
+          <div>
+            <h2 class="text-3xl font-black text-slate-900 tracking-tight italic mb-4">{{ section.title }}</h2>
+            <p class="text-slate-500 leading-relaxed font-medium text-lg italic">{{ section.content }}</p>
+          </div>
+        </section>
+      }
+    </div>
+
+    <div class="mt-20 p-12 lg:p-20 rounded-[3rem] bg-indigo-600 flex flex-col items-center text-center text-white relative overflow-hidden shadow-2xl shadow-indigo-600/30">
+      <h3 class="text-4xl md:text-5xl font-black mb-8 relative z-10 tracking-tight leading-none italic uppercase">Your Trust is Our <br /><span class="text-indigo-200">Greatest Asset</span></h3>
+      <p class="text-indigo-100 font-bold italic mb-10 relative z-10 max-w-lg text-lg leading-relaxed">
+        We are committed to being transparent about our data practices and giving you control over your information.
+      </p>
+      <button type="button" class="px-10 py-5 bg-white text-indigo-600 rounded-2xl font-black uppercase text-xs tracking-[0.3em] shadow-2xl hover:scale-105 active:scale-95 transition-all relative z-10">
+        View Full Policy
+      </button>
+    </div>
+  </div>
+</div>

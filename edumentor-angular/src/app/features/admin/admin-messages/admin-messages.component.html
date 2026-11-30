@@ -1,0 +1,194 @@
+@if (isLoading()) {
+  <div class="flex min-h-[60vh] flex-col items-center justify-center">
+    <div class="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-indigo-500/20 border-t-indigo-500"></div>
+    <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Retrieving user inquiries...</p>
+  </div>
+} @else {
+  <div class="pb-20">
+    <div class="mx-auto max-w-6xl space-y-10">
+      <!-- Header -->
+      <div class="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+        <div>
+          <h1 class="text-4xl font-black italic text-slate-900">User Messages</h1>
+          <p class="mt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
+            Platform Communication Management
+            @if (unreadCount() > 0) {
+              · {{ unreadCount() }} unread
+            }
+          </p>
+        </div>
+        <button
+          type="button"
+          (click)="loadMessages()"
+          class="flex h-12 items-center rounded-xl border border-slate-300 px-5 text-[10px] font-black uppercase tracking-widest text-slate-500 transition-all hover:text-slate-900"
+        >
+          <app-icon name="RefreshCw" [size]="14" class="mr-2" /> Refresh
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+        <!-- Filters & Message List -->
+        <div class="flex flex-col gap-6 lg:col-span-5">
+          <div class="glass-card space-y-4 p-4">
+            <div class="group relative">
+              <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-indigo-500">
+                <app-icon name="Search" [size]="18" />
+              </span>
+              <input
+                class="w-full rounded-xl border border-slate-300 bg-white py-4 pl-12 pr-4 text-sm font-medium text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-indigo-500/50"
+                placeholder="Search sender or content..."
+                [ngModel]="searchTerm()"
+                (ngModelChange)="searchTerm.set($event)"
+                name="searchTerm"
+              />
+            </div>
+            <div class="flex rounded-xl border border-slate-300 bg-slate-50 p-1">
+              @for (status of statusFilters; track status) {
+                <button
+                  type="button"
+                  (click)="statusFilter.set(status)"
+                  class="flex-1 rounded-lg px-4 py-2 text-[10px] font-black uppercase tracking-widest transition-all"
+                  [class]="statusFilter() === status ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/20' : 'text-slate-500 hover:text-slate-800'"
+                >
+                  {{ status }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="glass-card flex max-h-[600px] flex-col overflow-hidden">
+            <div class="overflow-y-auto">
+              @for (msg of filteredMessages(); track msg.id) {
+                <div
+                  (click)="selectMessage(msg)"
+                  class="group relative cursor-pointer border-b border-slate-100 p-6 transition-all"
+                  [class]="selectedMessage()?.id === msg.id
+                    ? 'border-l-4 border-l-indigo-500 bg-indigo-600/10'
+                    : 'hover:bg-slate-50'"
+                  [class.bg-slate-100]="!msg.isRead && selectedMessage()?.id !== msg.id"
+                >
+                  @if (!msg.isRead) {
+                    <div class="absolute right-6 top-6 h-2 w-2 animate-pulse rounded-full bg-indigo-500 shadow-[0_0_10px_rgba(99,102,241,0.5)]"></div>
+                  }
+                  <div class="mb-3 flex items-center gap-4">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-xs font-black text-indigo-600">
+                      {{ initial(msg.name) }}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <h4
+                        class="truncate italic transition-colors"
+                        [class]="msg.isRead ? 'text-sm font-bold text-slate-500' : 'text-sm font-black text-slate-900 group-hover:text-indigo-600'"
+                      >
+                        {{ msg.name || 'Anonymous' }}
+                      </h4>
+                      <p class="truncate text-[10px] font-bold uppercase text-slate-500">{{ msg.email }}</p>
+                    </div>
+                  </div>
+                  @if (msg.subject) {
+                    <p class="mb-1 truncate text-xs font-bold text-slate-700">{{ msg.subject }}</p>
+                  }
+                  <p class="line-clamp-2 text-xs leading-relaxed text-slate-500">{{ msg.message }}</p>
+                  <div class="mt-4 flex items-center justify-between">
+                    <div class="flex items-center gap-1.5 text-[10px] font-black uppercase text-slate-400">
+                      <app-icon name="Clock" [size]="10" /> {{ formatDate(msg.createdAt) }}
+                    </div>
+                    <app-icon
+                      name="ChevronRight"
+                      [size]="14"
+                      class="transition-transform"
+                      [class]="selectedMessage()?.id === msg.id ? 'translate-x-1 text-indigo-500' : 'text-slate-300'"
+                    />
+                  </div>
+                </div>
+              } @empty {
+                <div class="p-12 text-center">
+                  <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-3xl border border-slate-200 bg-slate-50 text-slate-400">
+                    <app-icon name="Mail" [size]="32" />
+                  </div>
+                  <p class="text-[10px] font-black uppercase tracking-widest text-slate-500">No signals detected</p>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Message Detail -->
+        <div class="flex flex-col lg:col-span-7">
+          @if (selectedMessage(); as selected) {
+            <div class="glass-card flex h-full min-h-[500px] flex-col">
+              <div class="flex items-center justify-between border-b border-slate-200 bg-slate-50/50 p-8">
+                <div class="flex items-center gap-5">
+                  <div class="flex h-16 w-16 items-center justify-center rounded-3xl border border-indigo-500/20 bg-indigo-600/10 text-indigo-600">
+                    <app-icon name="User" [size]="32" />
+                  </div>
+                  <div>
+                    <h2 class="text-2xl font-black italic text-slate-900">{{ selected.name || 'Anonymous' }}</h2>
+                    <p class="text-sm font-bold text-indigo-600">{{ selected.email }}</p>
+                    @if (selected.subject) {
+                      <p class="text-xs font-bold text-slate-500">{{ selected.subject }}</p>
+                    }
+                  </div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <button
+                    type="button"
+                    (click)="handleMarkAsRead(selected.id)"
+                    [disabled]="selected.isRead"
+                    class="flex h-10 items-center rounded-xl border px-4 text-[10px] font-black uppercase tracking-widest transition-all disabled:cursor-not-allowed"
+                    [class]="selected.isRead
+                      ? 'border-slate-200 text-slate-400'
+                      : 'border-emerald-500/20 text-emerald-600 hover:bg-emerald-500/10'"
+                  >
+                    <app-icon name="CheckCircle" [size]="14" class="mr-2" /> {{ selected.isRead ? 'Already Read' : 'Mark Read' }}
+                  </button>
+                  <button
+                    type="button"
+                    (click)="handleDelete(selected.id)"
+                    title="Delete message"
+                    class="flex h-10 w-10 items-center justify-center rounded-xl border border-rose-500/20 text-rose-500 transition-all hover:bg-rose-500/10"
+                  >
+                    <app-icon name="Trash2" [size]="18" />
+                  </button>
+                </div>
+              </div>
+              <div class="flex-1 p-8">
+                <div class="min-h-[300px] rounded-2xl border border-slate-200/50 bg-slate-50 p-8 shadow-inner">
+                  <p class="whitespace-pre-wrap text-lg italic leading-relaxed text-slate-700">
+                    "{{ selected.message }}"
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between border-t border-slate-200 bg-slate-50/50 p-8">
+                <div class="flex items-center gap-4 text-[10px] font-black uppercase tracking-widest text-slate-500">
+                  <div class="flex items-center gap-2">
+                    <app-icon name="Clock" [size]="12" /> Received: {{ formatDateTime(selected.createdAt) }}
+                  </div>
+                  <div class="h-1 w-1 rounded-full bg-slate-300"></div>
+                  <div class="flex items-center gap-2">
+                    <app-icon name="Mail" [size]="12" /> Direct Contact
+                  </div>
+                </div>
+                <a
+                  [href]="'mailto:' + selected.email"
+                  class="btn-primary flex h-12 items-center rounded-xl px-8 text-[10px] font-black uppercase tracking-widest italic shadow-lg shadow-indigo-500/20"
+                >
+                  Reply via Email <app-icon name="Mail" [size]="14" class="ml-2" />
+                </a>
+              </div>
+            </div>
+          } @else {
+            <div class="glass-card flex flex-1 flex-col items-center justify-center space-y-6 p-20 text-center">
+              <div class="flex h-24 w-24 items-center justify-center rounded-[2rem] border border-slate-200 bg-slate-50 text-slate-300">
+                <app-icon name="MessageSquare" [size]="48" />
+              </div>
+              <div>
+                <h3 class="text-xl font-black uppercase italic text-slate-500">Terminal Idle</h3>
+                <p class="mt-2 text-sm font-bold uppercase tracking-wide text-slate-400">Select an inquiry from the uplink to begin transmission.</p>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}

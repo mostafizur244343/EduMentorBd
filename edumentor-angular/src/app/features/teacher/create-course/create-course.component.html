@@ -1,0 +1,169 @@
+<div class="max-w-4xl mx-auto space-y-10">
+  <div class="flex items-center gap-6">
+    <a routerLink="/teacher/courses" class="p-2 bg-white border border-slate-200 rounded-xl text-slate-500 hover:text-slate-900 inline-flex">
+      <app-icon name="ArrowLeft" [size]="20"></app-icon>
+    </a>
+    <div>
+      <h1 class="text-3xl font-black text-slate-900">Create New Course</h1>
+      <p class="text-slate-500 font-bold uppercase tracking-widest text-[10px] mt-1">Start building your educational masterpiece</p>
+    </div>
+  </div>
+
+  <form (ngSubmit)="handleSubmit()" class="space-y-8">
+    <div class="glass-card p-10 space-y-8">
+      <div class="flex items-center gap-3 mb-2">
+        <div class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 flex items-center justify-center">
+          <app-icon name="Book" [size]="18"></app-icon>
+        </div>
+        <h3 class="text-xl font-bold text-slate-900">Course Basics</h3>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="space-y-1.5 md:col-span-2">
+          <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Course Title *</label>
+          <input
+            type="text"
+            placeholder="e.g., Master React with Advanced Patterns"
+            required
+            [(ngModel)]="title"
+            name="title"
+            class="w-full h-14 text-lg font-bold bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none"
+          />
+        </div>
+
+        <div class="space-y-4">
+          <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Category *</label>
+          <select
+            [(ngModel)]="categoryId"
+            name="categoryId"
+            (ngModelChange)="onCategoryChange()"
+            class="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-bold cursor-pointer"
+          >
+            <option [ngValue]="null">Select Category</option>
+            @for (cat of categories(); track cat.id) {
+              <option [ngValue]="cat.id">{{ cat.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="space-y-4">
+          <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Department *</label>
+          <select
+            [(ngModel)]="departmentId"
+            name="departmentId"
+            [disabled]="!categoryId"
+            class="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <option [ngValue]="null">Select Department</option>
+            @for (dept of filteredDepartments(); track dept.id) {
+              <option [ngValue]="dept.id">{{ dept.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Course Code (Optional)</label>
+          <input
+            type="text"
+            placeholder="e.g., REACT-202"
+            [(ngModel)]="code"
+            name="code"
+            class="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-bold"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Price (৳)</label>
+          <input
+            type="number"
+            min="0"
+            placeholder="0"
+            [(ngModel)]="price"
+            name="price"
+            class="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-bold"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Discount Price (৳, Optional)</label>
+          <input
+            type="number"
+            min="0"
+            placeholder="Leave empty for no discount"
+            [(ngModel)]="discountPrice"
+            name="discountPrice"
+            class="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-bold"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Start Date</label>
+          <input
+            type="date"
+            [(ngModel)]="startDate"
+            name="startDate"
+            class="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-bold"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">End Date</label>
+          <input
+            type="date"
+            [(ngModel)]="endDate"
+            name="endDate"
+            class="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-bold"
+          />
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Description</label>
+        <textarea
+          placeholder="Describe what students will learn in this course..."
+          [(ngModel)]="description"
+          name="description"
+          class="w-full min-h-[150px] bg-white border border-slate-200 rounded-2xl p-6 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-medium resize-none"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="glass-card p-10">
+      <div class="flex items-center gap-3 mb-8">
+        <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+          <app-icon name="Upload" [size]="18"></app-icon>
+        </div>
+        <h3 class="text-xl font-bold text-slate-900">Course Media</h3>
+      </div>
+
+      <div class="flex flex-col md:flex-row gap-10 items-center">
+        <div class="w-full md:w-1/2 aspect-video rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center relative overflow-hidden group">
+          @if (thumbnailPreview) {
+            <img [src]="thumbnailPreview" class="w-full h-full object-cover" alt="Thumbnail preview" />
+            <div class="absolute inset-0 bg-slate-950/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+              <button type="button" (click)="removeThumbnail()" class="text-white hover:text-rose-400 font-bold">Remove Image</button>
+            </div>
+          } @else {
+            <label class="cursor-pointer w-full h-full flex flex-col items-center justify-center p-8 text-center hover:bg-slate-100 transition-all">
+              <app-icon name="Upload" [size]="32" class="text-slate-400 mb-4"></app-icon>
+              <p class="text-sm font-bold text-slate-500">Click to upload thumbnail</p>
+              <p class="text-[10px] text-slate-400 mt-2 uppercase font-black">PNG, JPG up to 5MB</p>
+              <input type="file" class="hidden" accept="image/*" (change)="handleFileChange($event)" />
+            </label>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-6 pt-6">
+      <a routerLink="/teacher/courses" class="text-slate-500 hover:text-slate-900 uppercase font-black text-[10px] tracking-widest h-14 inline-flex items-center">Cancel</a>
+      <button
+        type="submit"
+        [disabled]="submitting()"
+        class="btn-primary h-14 px-12 rounded-2xl shadow-2xl shadow-indigo-600/30 font-black text-md tracking-tighter inline-flex items-center gap-2 disabled:opacity-60"
+      >
+        {{ submitting() ? 'Creating...' : 'Create Course' }} <app-icon name="ChevronRight" [size]="20"></app-icon>
+      </button>
+    </div>
+  </form>
+</div>

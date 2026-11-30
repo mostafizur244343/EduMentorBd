@@ -1,0 +1,155 @@
+@if (isLoading()) {
+  <div class="flex min-h-[60vh] flex-col items-center justify-center">
+    <div class="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-indigo-500/20 border-t-indigo-500"></div>
+    <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Processing financial transactions...</p>
+  </div>
+} @else {
+  <div class="space-y-10 pb-20">
+    <!-- Header -->
+    <div class="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+      <div>
+        <h1 class="text-4xl font-black italic text-slate-900">Financial Insights</h1>
+        <p class="mt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Revenue Analytics &amp; Growth Trends</p>
+      </div>
+      <button
+        type="button"
+        (click)="loadData()"
+        class="flex h-12 items-center rounded-xl border border-slate-300 px-5 text-[10px] font-black uppercase tracking-widest text-slate-500 transition-colors hover:text-slate-900"
+      >
+        <app-icon name="RefreshCw" [size]="14" class="mr-2" /> Refresh
+      </button>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+      @for (card of summaryCards(); track card.label) {
+        <div class="glass-card group p-8 transition-all hover:border-indigo-500/30">
+          <div class="mb-4 flex items-center justify-between">
+            <div class="rounded-xl p-3 {{ card.iconBg }} {{ card.iconColor }}">
+              <app-icon [name]="card.icon" [size]="24" />
+            </div>
+            <span class="flex items-center gap-1 rounded-lg bg-emerald-500/10 px-2 py-1 text-[10px] font-black text-emerald-600">
+              +8.2% <app-icon name="ArrowUpRight" [size]="10" />
+            </span>
+          </div>
+          <p class="mb-1 text-[10px] font-black uppercase tracking-widest text-slate-500">{{ card.label }}</p>
+          <h3 class="text-2xl font-black italic tracking-tight text-slate-900">{{ card.value }}</h3>
+          <p class="mt-2 text-[10px] font-bold uppercase text-slate-500">{{ card.sub }}</p>
+        </div>
+      }
+    </div>
+
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+      <!-- Revenue Trend: simple CSS bar chart (React used recharts) -->
+      <div class="glass-card p-8 lg:col-span-2">
+        <div class="mb-10 flex items-center justify-between">
+          <div>
+            <h2 class="text-xl font-black uppercase italic tracking-tight text-slate-900">Revenue Trend</h2>
+            <p class="text-[10px] font-black uppercase tracking-widest text-slate-500">Daily performance (Last 30 Days)</p>
+          </div>
+          <div class="flex items-center gap-2 rounded-lg border border-indigo-500/20 bg-indigo-500/10 px-3 py-1.5 text-[10px] font-black uppercase text-indigo-600">
+            Total Monthly: ৳{{ (stats()?.monthlyRevenue ?? 0).toLocaleString() }}
+          </div>
+        </div>
+
+        @if (chartBars().length > 0) {
+          <div class="flex h-[320px] items-end gap-2 overflow-x-auto border-b border-slate-200 pb-2">
+            @for (bar of chartBars(); track $index) {
+              <div class="flex min-w-8 flex-1 flex-col items-center gap-2">
+                <span class="text-[9px] font-black text-indigo-600">৳{{ bar.value.toLocaleString() }}</span>
+                <div
+                  class="w-full max-w-10 rounded-t-md"
+                  [class]="bar.value > 0 ? 'bg-indigo-500' : 'bg-slate-200'"
+                  [style.height.%]="bar.heightPct"
+                  [title]="bar.label + ' — ৳' + bar.value.toLocaleString()"
+                ></div>
+                <span class="w-full truncate text-center text-[9px] font-bold text-slate-500" [title]="bar.label">
+                  {{ bar.label.split('/')[0] }}
+                </span>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="flex h-[320px] items-center justify-center rounded-2xl bg-slate-50">
+            <p class="text-[10px] font-black uppercase tracking-widest text-slate-500">Insufficient data for visualization</p>
+          </div>
+        }
+      </div>
+
+      <!-- Course Breakdown -->
+      <div class="glass-card flex flex-col p-8">
+        <h2 class="mb-8 text-xl font-black uppercase italic tracking-tight text-slate-900">Asset Performance</h2>
+        <div class="flex-1 space-y-8">
+          @for (item of breakdown().slice(0, 8); track $index) {
+            <div class="group">
+              <div class="mb-2 flex items-center justify-between">
+                <h4 class="max-w-[180px] truncate text-xs font-bold italic text-slate-700 transition-colors group-hover:text-slate-900">
+                  {{ breakdownTitle(item) }}
+                </h4>
+                <span class="text-xs font-black italic text-indigo-600">৳{{ breakdownRevenue(item).toLocaleString() }}</span>
+              </div>
+              <div class="h-1.5 w-full overflow-hidden rounded-full border border-slate-200 bg-slate-100">
+                <div
+                  class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-indigo-400"
+                  [style.width.%]="sharePct(item)"
+                ></div>
+              </div>
+              <div class="mt-2 flex items-center justify-between">
+                <p class="text-[9px] font-black uppercase tracking-widest text-slate-400">
+                  {{ item.enrollmentCount ?? 0 }} Successful Sales
+                </p>
+                <app-icon name="ChevronRight" [size]="10" class="text-slate-300 transition-colors group-hover:text-indigo-500" />
+              </div>
+            </div>
+          } @empty {
+            <div class="flex flex-col items-center justify-center py-20 text-slate-400">
+              <app-icon name="TrendingDown" [size]="40" class="mb-4 opacity-50" />
+              <p class="text-[10px] font-black uppercase tracking-widest">No active assets found</p>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Breakdown Table -->
+    <div class="glass-card overflow-hidden">
+      <div class="border-b border-slate-200 p-8">
+        <h2 class="text-xl font-black uppercase italic tracking-tight text-slate-900">Course Revenue Breakdown</h2>
+        <p class="mt-1 text-[10px] font-black uppercase tracking-widest text-slate-500">Revenue per course</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead>
+            <tr class="bg-slate-50">
+              <th class="px-8 py-5 text-left text-[10px] font-black uppercase tracking-widest text-slate-500">Course</th>
+              <th class="px-8 py-5 text-left text-[10px] font-black uppercase tracking-widest text-slate-500">Enrollments</th>
+              <th class="px-8 py-5 text-left text-[10px] font-black uppercase tracking-widest text-slate-500">Revenue</th>
+              <th class="px-8 py-5 text-left text-[10px] font-black uppercase tracking-widest text-slate-500">Share</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (item of breakdown(); track $index) {
+              <tr class="transition-colors hover:bg-slate-50">
+                <td class="px-8 py-5 text-sm font-bold text-slate-800">{{ breakdownTitle(item) }}</td>
+                <td class="px-8 py-5 text-sm font-bold text-slate-500">{{ item.enrollmentCount ?? 0 }}</td>
+                <td class="px-8 py-5 text-sm font-black italic text-indigo-600">৳{{ breakdownRevenue(item).toLocaleString() }}</td>
+                <td class="px-8 py-5">
+                  <div class="flex items-center gap-3">
+                    <div class="h-1.5 w-32 overflow-hidden rounded-full bg-slate-100">
+                      <div class="h-full rounded-full bg-indigo-500" [style.width.%]="sharePct(item)"></div>
+                    </div>
+                    <span class="text-xs font-bold text-slate-500">{{ sharePct(item) }}%</span>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="px-8 py-12 text-center text-sm text-slate-500">No course revenue data yet.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+}

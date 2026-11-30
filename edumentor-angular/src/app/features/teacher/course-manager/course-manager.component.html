@@ -1,0 +1,230 @@
+@if (loading()) {
+  <div class="flex flex-col items-center justify-center min-h-[60vh]">
+    <div class="w-12 h-12 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin mb-4"></div>
+    <p class="text-slate-500 font-bold uppercase tracking-widest text-[10px]">Loading curriculum...</p>
+  </div>
+} @else {
+  @if (course(); as c) {
+  <div class="space-y-10 pb-20">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="flex items-center gap-6">
+        <a routerLink="/teacher/courses" class="p-2 bg-white border border-slate-200 rounded-xl text-slate-500 hover:text-slate-900 inline-flex">
+          <app-icon name="ArrowLeft" [size]="20"></app-icon>
+        </a>
+        <div>
+          <h1 class="text-3xl font-black text-slate-900 line-clamp-1">{{ c.title }}</h1>
+          <div class="flex items-center gap-4 mt-1">
+            <span
+              class="px-2 py-0.5 rounded text-[8px] font-black uppercase tracking-[0.2em] border"
+              [class]="isPublished() ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20' : 'bg-amber-500/10 text-amber-600 border-amber-500/20'"
+            >
+              {{ isPublished() ? 'Published' : 'Draft Mode' }}
+            </span>
+            <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
+              <app-icon name="Layout" [size]="12"></app-icon> {{ c.sections?.length || 0 }} Sections
+            </span>
+            @if (c.code) {
+              <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">{{ c.code }}</span>
+            }
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-4">
+        @if (!isPublished()) {
+          <button type="button" (click)="handlePublish()" class="btn-primary h-12 px-8 rounded-xl shadow-xl shadow-indigo-600/20">Publish Course</button>
+        }
+        <a [routerLink]="['/courses', c.id]" class="h-12 border border-slate-200 text-slate-500 hover:text-slate-900 uppercase font-black text-[10px] tracking-widest px-6 rounded-xl inline-flex items-center">Preview</a>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-10 items-start">
+      <div class="lg:col-span-3 space-y-6">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">Course Contents</h2>
+          <button type="button" (click)="showSectionForm = true" class="text-indigo-600 text-[10px] font-black uppercase tracking-widest hover:bg-indigo-50 h-10 px-4 rounded-xl inline-flex items-center gap-2">
+            <app-icon name="Plus" [size]="16"></app-icon> Add Section
+          </button>
+        </div>
+
+        @if (showSectionForm) {
+          <form (ngSubmit)="handleAddSection()" class="glass-card p-6 border-indigo-500/30 bg-indigo-500/5 flex items-end gap-6">
+            <div class="flex-1">
+              <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">New Section Title</label>
+              <input
+                type="text"
+                placeholder="e.g., Introduction to React"
+                [(ngModel)]="sectionTitle"
+                name="sectionTitle"
+                class="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-bold"
+              />
+            </div>
+            <div class="flex gap-2">
+              <button type="button" (click)="showSectionForm = false" class="h-12 w-12 rounded-xl border border-slate-200 text-slate-500 inline-flex items-center justify-center">
+                <app-icon name="X" [size]="20"></app-icon>
+              </button>
+              <button type="submit" class="btn-primary h-12 px-6 rounded-xl">Add Section</button>
+            </div>
+          </form>
+        }
+
+        <div class="space-y-4">
+          @for (section of c.sections ?? []; track section.id; let sIdx = $index) {
+            <div class="glass-card overflow-hidden group">
+              <div class="p-6 bg-slate-50 flex items-center justify-between border-b border-slate-100">
+                <div class="flex items-center gap-4 min-w-0">
+                  <div class="text-xs font-black text-slate-400 uppercase tracking-tighter shrink-0">S{{ sIdx + 1 }}</div>
+                  @if (editingSectionId === section.id) {
+                    <input
+                      type="text"
+                      [(ngModel)]="editingSectionTitle"
+                      [name]="'editSection' + section.id"
+                      class="h-10 bg-white border border-indigo-300 rounded-xl px-3 text-slate-900 font-bold outline-none"
+                    />
+                    <button type="button" (click)="saveSection(section.id, section.orderIndex)" class="text-emerald-600 hover:text-emerald-700 inline-flex items-center gap-1 text-xs font-black uppercase">
+                      <app-icon name="Check" [size]="16"></app-icon> Save
+                    </button>
+                    <button type="button" (click)="editingSectionId = null" class="text-slate-400 hover:text-slate-600 text-xs font-black uppercase">Cancel</button>
+                  } @else {
+                    <h3 class="text-md font-bold text-slate-900 truncate">{{ section.title }}</h3>
+                    <button type="button" (click)="startEditSection(section.id, section.title)" title="Rename section" class="text-slate-400 hover:text-indigo-600 inline-flex">
+                      <app-icon name="Edit" [size]="14"></app-icon>
+                    </button>
+                    <button type="button" (click)="deleteSection(section.id)" title="Delete section" class="text-slate-400 hover:text-rose-500 inline-flex">
+                      <app-icon name="Trash2" [size]="14"></app-icon>
+                    </button>
+                  }
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" (click)="toggleLessonForm(section.id, section.lessons?.length ?? 0)" class="text-slate-500 hover:text-indigo-600 inline-flex">
+                    @if (activeSectionId === section.id) { <app-icon name="ChevronUp" [size]="18"></app-icon> } @else { <app-icon name="Plus" [size]="18"></app-icon> }
+                  </button>
+                </div>
+              </div>
+
+              <div class="p-2 space-y-1">
+                @for (lesson of section.lessons ?? []; track lesson.id; let lIdx = $index) {
+                  <div class="flex items-center gap-4 p-4 rounded-xl hover:bg-slate-50 transition-all group/lesson">
+                    <div class="shrink-0 text-slate-300"><app-icon name="GripVertical" [size]="16"></app-icon></div>
+                    <div class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 flex items-center justify-center text-[10px] font-black shrink-0">L{{ lIdx + 1 }}</div>
+                    <div class="flex-1 min-w-0">
+                      <p class="text-sm font-bold text-slate-700 truncate group-hover/lesson:text-slate-900">{{ lesson.title }}</p>
+                      <div class="flex items-center gap-3 mt-1">
+                        <span class="text-[10px] font-black text-slate-500 uppercase flex items-center gap-1"><app-icon name="Video" [size]="10"></app-icon> Video</span>
+                        @if (lesson.isFree) {
+                          <span class="text-[10px] font-black text-emerald-600 uppercase flex items-center gap-1"><app-icon name="Eye" [size]="10"></app-icon> Preview</span>
+                        }
+                        @if (lesson.duration) {
+                          <span class="text-[10px] font-bold text-slate-400">{{ lesson.duration }} min</span>
+                        }
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <button type="button" (click)="startEditLesson(section.id, lesson)" title="Edit lesson" class="p-2 text-slate-400 hover:text-slate-900 inline-flex">
+                        <app-icon name="Edit" [size]="16"></app-icon>
+                      </button>
+                      <button type="button" (click)="deleteLesson(lesson.id)" title="Delete lesson" class="p-2 text-slate-400 hover:text-rose-500 inline-flex">
+                        <app-icon name="Trash2" [size]="16"></app-icon>
+                      </button>
+                    </div>
+                  </div>
+                }
+                @if ((section.lessons?.length ?? 0) === 0 && activeSectionId !== section.id) {
+                  <p class="px-4 py-3 text-xs font-bold text-slate-400 italic">No lessons yet — add one below.</p>
+                }
+
+                @if (activeSectionId === section.id) {
+                  <div class="p-6 bg-slate-50 rounded-2xl mx-2 my-2 border border-slate-200/50 space-y-4">
+                    <h4 class="text-sm font-black text-slate-700 uppercase tracking-widest">{{ editingLessonId !== null ? 'Edit Lesson' : 'New Lesson' }}</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Lesson Title</label>
+                        <input type="text" placeholder="Introduction video" [(ngModel)]="lessonForm.title" [name]="'lessonTitle' + section.id" class="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-bold" />
+                      </div>
+                      <div>
+                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Video URL</label>
+                        <input type="text" placeholder="https://youtube.com/..." [(ngModel)]="lessonForm.videoUrl" [name]="'lessonVideo' + section.id" class="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-bold" />
+                      </div>
+                      <div>
+                        <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Description / Notes</label>
+                        <input type="text" placeholder="What this lesson covers..." [(ngModel)]="lessonForm.description" [name]="'lessonDesc' + section.id" class="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none" />
+                      </div>
+                      <div class="grid grid-cols-2 gap-4">
+                        <div>
+                          <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Duration (min)</label>
+                          <input type="number" min="0" placeholder="10" [(ngModel)]="lessonForm.duration" [name]="'lessonDuration' + section.id" class="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-bold" />
+                        </div>
+                        <div>
+                          <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Order</label>
+                          <input type="number" min="1" [(ngModel)]="lessonForm.orderIndex" [name]="'lessonOrder' + section.id" class="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-bold" />
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2">
+                      <label class="flex items-center gap-2 text-sm font-bold text-slate-600 cursor-pointer">
+                        <input type="checkbox" [(ngModel)]="lessonForm.isFree" [name]="'lessonFree' + section.id" class="w-4 h-4 accent-indigo-600" />
+                        Free preview
+                      </label>
+                      <div class="flex gap-2">
+                        <button type="button" (click)="activeSectionId = null; editingLessonId = null" class="text-[10px] font-black uppercase tracking-widest px-4 h-10 text-slate-500 hover:text-slate-900">Cancel</button>
+                        <button type="button" (click)="saveLesson(section.id)" class="btn-primary h-10 px-6 rounded-xl">{{ editingLessonId !== null ? 'Save Lesson' : 'Add Lesson' }}</button>
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+          @if ((c.sections?.length ?? 0) === 0) {
+            <div class="glass-card p-10 text-center">
+              <p class="text-sm font-bold text-slate-400 italic">No sections yet. Add your first section to start building the curriculum.</p>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="space-y-8">
+        <div class="glass-card p-6 divide-y divide-slate-100">
+          <div class="pb-6">
+            <h4 class="text-xs font-black uppercase tracking-widest text-slate-500 mb-4">Course Info</h4>
+            <div class="aspect-video rounded-xl overflow-hidden border border-slate-200 bg-slate-100 mb-4">
+              <img [src]="thumb(c.thumbnailUrl)" [alt]="c.title" class="w-full h-full object-cover" />
+            </div>
+            <p class="text-sm text-slate-500 line-clamp-3">{{ c.description }}</p>
+          </div>
+          <div class="py-6 space-y-4">
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-slate-500 font-bold uppercase text-[10px] tracking-widest">Price</span>
+              <span class="text-slate-900 font-black">৳{{ c.price }}</span>
+            </div>
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-slate-500 font-bold uppercase text-[10px] tracking-widest">Students</span>
+              <span class="text-slate-900 font-black">{{ c.enrolledStudents?.length ?? c.enrollmentCount ?? 0 }}</span>
+            </div>
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-slate-500 font-bold uppercase text-[10px] tracking-widest">Category</span>
+              <span class="text-slate-900 font-black">{{ c.category || '—' }}</span>
+            </div>
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-slate-500 font-bold uppercase text-[10px] tracking-widest">Department</span>
+              <span class="text-slate-900 font-black">{{ c.departmentName || '—' }}</span>
+            </div>
+          </div>
+          <div class="pt-6 flex flex-col gap-2">
+            <a [routerLink]="['/teacher/exams', c.id]" class="w-full text-center text-xs font-bold border border-slate-200 rounded-xl h-10 inline-flex items-center justify-center gap-2 hover:bg-indigo-50 hover:text-indigo-600">
+              <app-icon name="ClipboardList" [size]="14"></app-icon> Manage Exams
+            </a>
+            <a [routerLink]="['/teacher/students', c.id]" class="w-full text-center text-xs font-bold border border-slate-200 rounded-xl h-10 inline-flex items-center justify-center gap-2 hover:bg-emerald-50 hover:text-emerald-600">
+              <app-icon name="Users" [size]="14"></app-icon> View Students
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+} @else {
+  <div class="glass-card py-20 text-center">
+    <p class="text-slate-500 font-bold">Course not found.</p>
+    <a routerLink="/teacher/courses" class="btn-primary inline-block mt-6">Back to My Courses</a>
+  </div>
+}
+}

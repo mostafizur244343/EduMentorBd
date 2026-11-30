@@ -1,0 +1,168 @@
+@if (loading()) {
+  <div class="flex items-center justify-center h-[60vh]">
+    <div class="w-10 h-10 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin"></div>
+  </div>
+} @else {
+  <div class="space-y-10">
+    <!-- Welcome Header -->
+    <div>
+      <h1 class="text-3xl font-bold text-slate-900 mb-2">
+        Welcome Back, {{ stats()?.studentInfo?.fullName }}!
+      </h1>
+      <p class="text-slate-500">
+        You have completed {{ stats()?.enrollmentStats?.averageProgress ?? 0 }}% of your total learning goals.
+      </p>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="glass-card p-6 flex items-center justify-between">
+        <div>
+          <p class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">Enrolled Courses</p>
+          <h3 class="text-3xl font-bold text-slate-900">{{ stats()?.enrollmentStats?.totalEnrolled ?? 0 }}</h3>
+        </div>
+        <div class="w-14 h-14 bg-blue-500/10 text-blue-500 rounded-2xl flex items-center justify-center">
+          <app-icon name="BookOpen" [size]="28"></app-icon>
+        </div>
+      </div>
+      <div class="glass-card p-6 flex items-center justify-between">
+        <div>
+          <p class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">Exams Attempted</p>
+          <h3 class="text-3xl font-bold text-slate-900">{{ stats()?.examResults?.totalAttempts ?? 0 }}</h3>
+        </div>
+        <div class="w-14 h-14 bg-amber-500/10 text-amber-500 rounded-2xl flex items-center justify-center">
+          <app-icon name="ClipboardCheck" [size]="28"></app-icon>
+        </div>
+      </div>
+      <div class="glass-card p-6 flex items-center justify-between">
+        <div>
+          <p class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">Average Score</p>
+          <h3 class="text-3xl font-bold text-slate-900">{{ averageScore() }}%</h3>
+        </div>
+        <div class="w-14 h-14 bg-emerald-500/10 text-emerald-500 rounded-2xl flex items-center justify-center">
+          <app-icon name="BarChart3" [size]="28"></app-icon>
+        </div>
+      </div>
+      <div class="glass-card p-6 flex items-center justify-between">
+        <div>
+          <p class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-1">Completed</p>
+          <h3 class="text-3xl font-bold text-slate-900">{{ stats()?.enrollmentStats?.completedCourses ?? 0 }}</h3>
+        </div>
+        <div class="w-14 h-14 bg-purple-500/10 text-purple-500 rounded-2xl flex items-center justify-center">
+          <app-icon name="CheckCircle2" [size]="28"></app-icon>
+        </div>
+      </div>
+    </div>
+
+    <!-- Running Courses -->
+    <section>
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-3">
+          <app-icon name="TrendingUp" [size]="24" class="text-indigo-500"></app-icon>
+          Running Courses
+        </h2>
+        <a routerLink="/student/my-courses" class="text-indigo-600 hover:text-indigo-500 text-sm font-bold inline-flex items-center gap-2">
+          View All <app-icon name="ArrowRight" [size]="16"></app-icon>
+        </a>
+      </div>
+
+      @if (courses().length === 0) {
+        <div class="glass-card p-12 text-center">
+          <div class="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <app-icon name="BookOpen" [size]="40" class="text-slate-400"></app-icon>
+          </div>
+          <h3 class="text-xl font-bold text-slate-900 mb-2">No Courses Enrolled Yet</h3>
+          <p class="text-slate-500 mb-8 max-w-sm mx-auto">Explore our wide range of courses and start your learning journey today.</p>
+          <a routerLink="/courses" class="btn-primary inline-block">Explore Courses</a>
+        </div>
+      } @else {
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          @for (course of courses(); track course.courseId) {
+            <div class="glass-card overflow-hidden flex flex-col group">
+              <div class="relative h-48 overflow-hidden">
+                <img
+                  [src]="thumbnail(course)"
+                  [alt]="course.courseTitle"
+                  class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent"></div>
+              </div>
+              <div class="p-6 flex-1 flex flex-col">
+                <h3 class="text-lg font-bold text-slate-900 mb-4 line-clamp-1 group-hover:text-indigo-600 transition-colors">
+                  {{ course.courseTitle }}
+                </h3>
+                <div class="mt-auto space-y-4">
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between text-xs font-bold">
+                      <span class="text-slate-500 uppercase">Progress</span>
+                      <span class="text-indigo-600">{{ course.completionPercentage }}%</span>
+                    </div>
+                    <div class="h-2 bg-slate-200 rounded-full overflow-hidden">
+                      <div class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full" [style.width.%]="course.completionPercentage"></div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-3 text-slate-500 text-xs">
+                    <app-icon name="Clock" [size]="14"></app-icon>
+                    <span>Joined {{ formatDate(course.enrolledAt) }}</span>
+                  </div>
+                  <a [routerLink]="['/student/learn', course.courseId]" class="btn-primary block text-center w-full">
+                    {{ course.completionPercentage === 100 ? 'Review Course' : 'Continue Learning' }}
+                  </a>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- Recent Exam Attempts -->
+    <section>
+      <h2 class="text-2xl font-bold text-slate-900 mb-6">Recent Exam Attempts</h2>
+      @if ((stats()?.examResults?.recentAttempts?.length ?? 0) === 0) {
+        <div class="glass-card p-8 border-dashed flex items-center justify-center">
+          <p class="text-slate-500 font-medium italic">No exam attempts yet.</p>
+        </div>
+      } @else {
+        <div class="glass-card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200">
+                  <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-slate-500">Exam</th>
+                  <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-slate-500">Score</th>
+                  <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-slate-500">Status</th>
+                  <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-slate-500">Submitted</th>
+                  <th class="px-6 py-4 text-right text-xs font-bold uppercase tracking-widest text-slate-500">Result</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                @for (attempt of stats()!.examResults.recentAttempts; track attempt.attemptId) {
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-6 py-4 font-semibold text-slate-900">{{ attempt.examTitle }}</td>
+                    <td class="px-6 py-4 text-slate-600">{{ attempt.obtainedMarks }} / {{ attempt.totalMarks }}</td>
+                    <td class="px-6 py-4">
+                      <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">{{ attempt.status }}</span>
+                    </td>
+                    <td class="px-6 py-4 text-slate-600 text-sm">{{ formatDate(attempt.submittedAt) }}</td>
+                    <td class="px-6 py-4 text-right">
+                      <a [routerLink]="['/student/exam-result', attempt.attemptId]" class="text-indigo-600 font-bold text-sm hover:text-indigo-500">View Result</a>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+    </section>
+
+    <!-- Upcoming Exams (placeholder, as in React) -->
+    <section>
+      <h2 class="text-2xl font-bold text-slate-900 mb-6">Upcoming Exams / Routine</h2>
+      <div class="glass-card p-8 border-dashed flex items-center justify-center">
+        <p class="text-slate-500 font-medium italic">No exams scheduled for this week.</p>
+      </div>
+    </section>
+  </div>
+}

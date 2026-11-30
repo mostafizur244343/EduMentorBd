@@ -1,0 +1,86 @@
+<div class="space-y-8">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+    <div>
+      <h1 class="text-3xl font-bold text-slate-900">My Learning Path</h1>
+      <p class="text-slate-500 font-medium">Continue where you left off</p>
+    </div>
+    <div class="relative w-full md:w-80">
+      <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
+        <app-icon name="Search" [size]="18"></app-icon>
+      </span>
+      <input
+        type="text"
+        placeholder="Search your courses..."
+        class="w-full bg-white border border-slate-200 rounded-2xl pl-12 pr-6 py-3 text-slate-700 outline-none focus:border-indigo-500 transition-colors"
+        [(ngModel)]="searchTerm"
+      />
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="glass-card aspect-[4/5] animate-pulse"></div>
+      }
+    </div>
+  } @else if (filteredCourses().length === 0) {
+    <div class="glass-card py-20 flex flex-col items-center justify-center text-center">
+      <div class="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center text-slate-400 mb-6">
+        <app-icon name="BookMarked" [size]="40"></app-icon>
+      </div>
+      <h3 class="text-xl font-bold text-slate-900 mb-2">No courses found</h3>
+      <p class="text-slate-500 mb-8 max-w-sm">
+        @if (searchTerm) {
+          No matches for "{{ searchTerm }}"
+        } @else {
+          You haven't enrolled in any courses yet.
+        }
+      </p>
+      <a routerLink="/courses" class="btn-primary">Explore Courses</a>
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+      @for (course of filteredCourses(); track course.courseId) {
+        <div class="glass-card group flex flex-col overflow-hidden hover:border-indigo-500/30 transition-all">
+          <div class="aspect-video w-full bg-slate-100 relative overflow-hidden">
+            <img
+              [src]="thumbnail(course)"
+              [alt]="course.courseTitle"
+              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/70 to-transparent opacity-60"></div>
+            <div class="absolute bottom-4 left-4 right-4">
+              <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-white mb-2">
+                <span>Progress</span>
+                <span>{{ course.completionPercentage }}%</span>
+              </div>
+              <div class="w-full h-1 bg-white/30 rounded-full overflow-hidden">
+                <div class="h-full bg-indigo-500" [style.width.%]="course.completionPercentage"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-6 flex-1 flex flex-col">
+            <h3 class="font-bold text-lg text-slate-900 mb-6 line-clamp-2 leading-snug group-hover:text-indigo-600 transition-colors">
+              {{ course.courseTitle }}
+            </h3>
+            <div class="mt-auto space-y-3">
+              <a [routerLink]="['/student/learn', course.courseId]" class="btn-primary w-full flex items-center justify-center gap-2">
+                <app-icon name="Play" [size]="18"></app-icon> Go to Class
+              </a>
+              @if (certificateFor(course.courseId); as cert) {
+                <a routerLink="/verify-certificate" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-emerald-600 bg-emerald-500/5 border border-emerald-500/20 hover:bg-emerald-500/10 font-semibold text-sm">
+                  <app-icon name="Award" [size]="18"></app-icon> Certificate Earned
+                  <span class="sr-only">for {{ cert.courseTitle }}</span>
+                </a>
+              }
+              <a routerLink="/student/exams" class="block text-center text-sm font-semibold text-indigo-600 hover:text-indigo-500">
+                View Exams
+              </a>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

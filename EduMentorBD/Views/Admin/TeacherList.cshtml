@@ -1,0 +1,78 @@
+﻿@model IEnumerable<EduMentorBD.Domain.Entities.Teacher>
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Teacher Approvals";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Teacher Management</h2>
+        <a href="/Admin/Dashboard" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Pending & Active Teachers</h5>
+        </div>
+        <div class="card-body">
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info">No teachers found in the database.</div>
+            }
+            else
+            {
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Qualification</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var teacher in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">@teacher.FullName</div>
+                                    <small class="text-muted">ID: @teacher.TeacherId</small>
+                                </td>
+                                <td>@teacher.Email</td>
+                                <td>@teacher.Qualification</td>
+                                <td>
+                                    @if (teacher.IsVerified)
+                                    {
+                                        <span class="badge bg-success">Verified</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!teacher.IsVerified)
+                                    {
+                                        <form asp-action="ApproveTeacher" asp-controller="Admin" method="post">
+                                            <input type="hidden" name="id" value="@teacher.Id" />
+
+                                            <button type="submit" class="btn btn-sm btn-success">
+                                                <i class="fas fa-check"></i> Approve
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-sm btn-outline-secondary" disabled>Approved</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>

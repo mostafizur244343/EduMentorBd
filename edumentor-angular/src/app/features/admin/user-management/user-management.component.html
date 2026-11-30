@@ -1,0 +1,149 @@
+@if (isLoading()) {
+  <div class="flex min-h-[60vh] flex-col items-center justify-center">
+    <div class="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-indigo-500/20 border-t-indigo-500"></div>
+    <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Retrieving secure records...</p>
+  </div>
+} @else {
+  <div class="space-y-10 pb-20">
+    <!-- Header -->
+    <div class="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+      <div>
+        <h1 class="text-4xl font-black italic text-slate-900">{{ heading() }}</h1>
+        <p class="mt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">{{ subtitle() }}</p>
+      </div>
+      <button
+        type="button"
+        (click)="loadUsers()"
+        class="flex h-12 items-center rounded-xl border border-slate-300 px-5 text-[10px] font-black uppercase tracking-widest text-slate-500 transition-colors hover:text-slate-900"
+      >
+        <app-icon name="RefreshCw" [size]="14" class="mr-2" /> Refresh
+      </button>
+    </div>
+
+    <!-- Filters -->
+    <div class="glass-card flex flex-col gap-6 p-6 md:flex-row">
+      <div class="group relative flex-1">
+        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-indigo-500">
+          <app-icon name="Search" [size]="18" />
+        </span>
+        <input
+          class="w-full rounded-xl border border-slate-300 bg-white py-4 pl-12 pr-4 font-medium text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-indigo-500/50"
+          placeholder="Search by name or email..."
+          [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event)"
+          name="searchTerm"
+        />
+      </div>
+    </div>
+
+    <!-- User List -->
+    <div class="glass-card overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50">
+              <th class="px-8 py-5 text-left text-[10px] font-black uppercase tracking-widest text-slate-500">Identity</th>
+              <th class="px-8 py-5 text-left text-[10px] font-black uppercase tracking-widest text-slate-500">Roles</th>
+              <th class="px-8 py-5 text-left text-[10px] font-black uppercase tracking-widest text-slate-500">Joined On</th>
+              <th class="px-8 py-5 text-left text-[10px] font-black uppercase tracking-widest text-slate-500">Status</th>
+              <th class="px-8 py-5 text-right text-[10px] font-black uppercase tracking-widest text-slate-500">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (user of filteredUsers(); track user.userId) {
+              <tr class="group transition-colors hover:bg-slate-50" [class.bg-amber-50]="user.isSuperAdmin">
+                <td class="px-8 py-6">
+                  <div class="flex items-center gap-4">
+                    <div class="relative">
+                      <div class="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-slate-100 text-sm font-black text-indigo-600">
+                        @if (user.profilePictureUrl) {
+                          <img [src]="user.profilePictureUrl" alt="" class="h-full w-full object-cover" />
+                        } @else {
+                          {{ initial(user.fullName) }}
+                        }
+                      </div>
+                      @if (user.isSuperAdmin) {
+                        <div class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-amber-500 text-slate-900">
+                          <app-icon name="Crown" [size]="10" />
+                        </div>
+                      }
+                    </div>
+                    <div>
+                      <p class="flex items-center gap-2 text-sm font-bold text-slate-800">{{ user.fullName }}</p>
+                      <p class="text-[11px] font-medium text-slate-500">{{ user.email }}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-8 py-6">
+                  <div class="flex flex-wrap gap-2">
+                    @for (role of rolesOf(user); track role) {
+                      <span
+                        class="rounded-lg border px-3 py-1 text-[9px] font-black uppercase tracking-widest"
+                        [class]="role === 'Admin'
+                          ? 'border-rose-500/20 bg-rose-500/10 text-rose-600'
+                          : role === 'Teacher'
+                            ? 'border-indigo-500/20 bg-indigo-500/10 text-indigo-600'
+                            : 'border-slate-500/20 bg-slate-500/10 text-slate-500'"
+                      >
+                        {{ role }}
+                      </span>
+                    }
+                  </div>
+                </td>
+                <td class="px-8 py-6 text-[11px] font-bold text-slate-500">{{ formatDate(user.createdAt) }}</td>
+                <td class="px-8 py-6">
+                  <span
+                    class="flex w-fit items-center gap-2 rounded-lg border px-4 py-1.5 text-[10px] font-black uppercase tracking-widest"
+                    [class]="user.isActive
+                      ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600'
+                      : 'border-rose-500/20 bg-rose-500/10 text-rose-500'"
+                  >
+                    <span class="h-1.5 w-1.5 rounded-full" [class]="user.isActive ? 'animate-pulse bg-emerald-500' : 'bg-rose-500'"></span>
+                    {{ user.isActive ? 'Active' : 'Blocked' }}
+                  </span>
+                </td>
+                <td class="px-8 py-6">
+                  <div class="flex items-center justify-end gap-3">
+                    @if (!user.isActive && isTeacher(user)) {
+                      <button
+                        type="button"
+                        (click)="handleVerifyTeacher(user)"
+                        class="flex h-9 items-center rounded-lg bg-emerald-600 px-4 text-[10px] font-black uppercase tracking-widest text-white shadow-lg shadow-emerald-500/20 transition-colors hover:bg-emerald-500"
+                      >
+                        <app-icon name="CheckCircle" [size]="14" class="mr-1.5" /> Approve
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      (click)="handleToggleStatus(user)"
+                      class="flex h-9 items-center rounded-lg border px-4 text-[10px] font-black uppercase tracking-widest transition-all"
+                      [class]="user.isActive
+                        ? 'border-rose-500/20 text-rose-500 hover:bg-rose-500/10'
+                        : 'border-emerald-500/20 text-emerald-600 hover:bg-emerald-500/10'"
+                    >
+                      @if (user.isActive) {
+                        <app-icon name="UserX" [size]="14" class="mr-1.5" /> Block
+                      } @else {
+                        <app-icon name="UserCheck" [size]="14" class="mr-1.5" /> Activate
+                      }
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="px-8 py-20 text-center">
+                  <div class="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl border border-slate-200 bg-slate-50 text-slate-400">
+                    <app-icon name="Users" [size]="40" />
+                  </div>
+                  <h3 class="text-lg font-bold text-slate-500">No users found</h3>
+                  <p class="mt-2 text-sm text-slate-400">Adjust your parameters to expand your search area.</p>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+}

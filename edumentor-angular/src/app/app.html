@@ -1,0 +1,25 @@
+<div class="min-h-screen bg-transparent pt-16 flex flex-col">
+  <app-navbar></app-navbar>
+  <main class="flex-1">
+    <router-outlet></router-outlet>
+  </main>
+  <app-footer></app-footer>
+</div>
+
+<!-- Toasts -->
+<div class="fixed top-20 right-4 z-[200] flex flex-col gap-2 w-80 max-w-[calc(100vw-2rem)]">
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div
+      class="rounded-xl px-4 py-3 text-sm font-medium shadow-lg border flex items-start gap-2"
+      [ngClass]="{
+        'bg-emerald-50 border-emerald-200 text-emerald-800': toast.type === 'success',
+        'bg-rose-50 border-rose-200 text-rose-800': toast.type === 'error',
+        'bg-sky-50 border-sky-200 text-sky-800': toast.type === 'info',
+      }"
+      role="alert"
+    >
+      <span class="flex-1">{{ toast.message }}</span>
+      <button type="button" (click)="toastService.dismiss(toast.id)" class="opacity-60 hover:opacity-100 font-bold leading-none" aria-label="Dismiss">×</button>
+    </div>
+  }
+</div>

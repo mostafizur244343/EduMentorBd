@@ -1,0 +1,56 @@
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-lg transition-shadow flex flex-col h-full cursor-pointer">
+  <!-- Thumbnail -->
+  <a [routerLink]="['/courses', course().id]" class="relative h-44 overflow-hidden bg-slate-100 rounded-t-xl block">
+    <img
+      [src]="thumbnail()"
+      [alt]="course().title"
+      class="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+      loading="lazy"
+    />
+    @if (course().category) {
+      <span class="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-white/95 text-indigo-600 text-[10px] font-semibold uppercase tracking-widest shadow-sm">
+        {{ course().category }}
+      </span>
+    }
+  </a>
+
+  <!-- Content -->
+  <div class="p-4 flex-1 flex flex-col">
+    <h3 class="text-[15px] font-semibold text-slate-900 mb-2 line-clamp-2">
+      {{ course().title }}
+    </h3>
+
+    <div class="flex items-center gap-2 text-xs text-slate-500 mb-4">
+      <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-indigo-50 text-indigo-600 text-[11px] font-bold">
+        {{ (course().teacherName?.[0] || 'T') }}
+      </span>
+      <span class="font-medium">{{ course().teacherName }}</span>
+    </div>
+
+    <div class="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between">
+      <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-500 uppercase tracking-widest">
+        <span class="flex items-center gap-1">
+          <app-icon name="Users" [size]="13" class="text-slate-400"></app-icon>
+          {{ course().enrollmentCount || 0 }}
+        </span>
+        <span class="flex items-center gap-1">
+          <app-icon name="Star" [size]="13" class="text-amber-400"></app-icon>
+          {{ course().averageRating || 0 }}
+        </span>
+      </div>
+      <div class="text-right">
+        <p class="text-[10px] text-slate-400 uppercase tracking-widest mb-1">Price</p>
+        <p class="text-lg font-extrabold text-primary-600">৳{{ course().price.toLocaleString() }}</p>
+      </div>
+    </div>
+
+    <div class="mt-3">
+      <a
+        [routerLink]="['/courses', course().id]"
+        class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-primary-600 uppercase tracking-widest hover:gap-2 transition-all"
+      >
+        See Details <app-icon name="ArrowRight" [size]="13"></app-icon>
+      </a>
+    </div>
+  </div>
+</div>

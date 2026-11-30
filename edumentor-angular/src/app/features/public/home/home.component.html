@@ -1,0 +1,302 @@
+@if (isLoading()) {
+  <div class="flex flex-col items-center justify-center min-h-screen">
+    <div class="w-16 h-16 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin mb-4"></div>
+    <p class="text-slate-500 font-black uppercase tracking-[0.3em] text-[10px]">Initializing Excellence...</p>
+  </div>
+} @else {
+  <div class="min-h-screen bg-white">
+    <!-- Hero Section -->
+    <section class="relative max-w-5xl mx-auto mt-10 px-4 md:px-6">
+      <div class="rounded-3xl shadow-[0_18px_60px_rgba(15,23,42,0.18)] overflow-hidden bg-slate-900 relative">
+        <div class="relative h-[400px] flex items-center justify-center text-center px-6">
+          <div class="space-y-10">
+            <div class="inline-flex items-center gap-2 px-6 py-2 rounded-full bg-slate-900/80 backdrop-blur-md text-white text-[10px] font-black uppercase tracking-[0.4em] shadow-2xl border border-white/10">
+              <app-icon name="Zap" [size]="14" class="text-amber-400"></app-icon>
+              {{ slides[currentSlide()].badge }}
+            </div>
+            <h1 class="text-3xl md:text-4xl font-black leading-tight tracking-tight text-white">
+              {{ slides[currentSlide()].title }}
+            </h1>
+            <p class="text-base md:text-lg text-slate-200 max-w-xl mx-auto leading-relaxed font-medium">
+              {{ slides[currentSlide()].desc }}
+            </p>
+            <div class="flex flex-wrap justify-center gap-6 pt-4">
+              <a
+                routerLink="/courses"
+                class="inline-flex items-center gap-2 px-10 py-4 text-sm font-black uppercase tracking-[0.2em] shadow-2xl shadow-indigo-600/30 transition-all hover:scale-105 active:scale-95 bg-indigo-500 hover:bg-indigo-600 text-white rounded-xl"
+              >
+                {{ slides[currentSlide()].cta }} <app-icon name="ArrowRight" [size]="20"></app-icon>
+              </a>
+              <a
+                routerLink="/courses"
+                class="inline-flex items-center px-10 py-4 text-sm font-black uppercase tracking-[0.2em] border border-slate-200 hover:bg-white/90 backdrop-blur-sm transition-all hover:scale-105 active:scale-95 text-slate-100 rounded-xl"
+              >
+                Watch Demo
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trust Indicators -->
+        <div class="pb-16 flex flex-wrap justify-center items-center gap-x-16 gap-y-8 px-6">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 border border-indigo-100 italic font-black">50+</div>
+            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Partner Institutions</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 border border-emerald-100 italic font-black">24/7</div>
+            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Expert Mentorship</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 border border-amber-100 italic font-black">AI</div>
+            <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Smart Learning Tech</span>
+          </div>
+        </div>
+
+        <!-- Slider dots -->
+        <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2">
+          @for (slide of slides; track $index) {
+            <button
+              type="button"
+              (click)="goToSlide($index)"
+              [attr.aria-label]="'Go to slide ' + ($index + 1)"
+              class="h-2 rounded-full transition-all"
+              [class.w-8]="$index === currentSlide()"
+              [class.bg-white]="$index === currentSlide()"
+              [class.w-2]="$index !== currentSlide()"
+              [class.bg-white/50]="$index !== currentSlide()"
+            ></button>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="mt-10 mb-12 bg-gradient-to-r from-slate-900 via-slate-950 to-slate-900 py-10 px-4">
+      <div class="max-w-4xl mx-auto">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-16">
+          <div class="text-center">
+            <h4 class="text-6xl md:text-7xl font-black italic tracking-tighter mb-2 text-emerald-500">{{ formatStat(stats().students) }}</h4>
+            <p class="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em]">Active Students</p>
+          </div>
+          <div class="text-center">
+            <h4 class="text-6xl md:text-7xl font-black italic tracking-tighter mb-2 text-indigo-500">{{ formatStat(stats().lessons) }}</h4>
+            <p class="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em]">HD Lectures</p>
+          </div>
+          <div class="text-center">
+            <h4 class="text-6xl md:text-7xl font-black italic tracking-tighter mb-2 text-amber-500">{{ formatStat(stats().teachers) }}</h4>
+            <p class="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em]">Expert Mentors</p>
+          </div>
+          <div class="text-center">
+            <h4 class="text-6xl md:text-7xl font-black italic tracking-tighter mb-2 text-rose-500">{{ formatStat(stats().courses) }}</h4>
+            <p class="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em]">Premium Courses</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories Grid -->
+    <section class="py-12">
+      <div class="max-w-5xl mx-auto px-4">
+        <div class="text-center space-y-4 mb-24">
+          <h2 class="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">আমাদের ক্যাটাগরিসমূহ</h2>
+          <p class="text-slate-500 mt-2">তোমার ক্লাস বা লক্ষ্য বেছে নাও</p>
+        </div>
+
+        @if (categories().length > 0) {
+          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            @for (cat of categories(); track cat.id) {
+              <a [routerLink]="['/courses']" [queryParams]="{ category: cat.name }" class="block h-full group">
+                <div class="h-full p-10 rounded-[2.5rem] bg-white/40 backdrop-blur-xl border border-white/20 shadow-2xl shadow-slate-200/50 transition-all duration-500 hover:bg-white group-hover:shadow-indigo-600/10 group-hover:border-indigo-600/20 text-center flex flex-col items-center overflow-hidden relative">
+                  <div class="w-20 h-20 rounded-3xl bg-slate-50/80 backdrop-blur-md flex items-center justify-center mb-8 border border-white/40 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-500 group-hover:rotate-6 relative z-10 shadow-lg text-slate-700">
+                    <app-icon [name]="categoryIcon(cat.name)" [size]="36"></app-icon>
+                  </div>
+                  <h3 class="font-black text-slate-900 text-xl mb-3 uppercase tracking-tight italic relative z-10">{{ cat.name }}</h3>
+                  <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity relative z-10">Launch Path</p>
+                </div>
+              </a>
+            }
+          </div>
+        } @else {
+          <p class="text-center text-slate-400 font-medium">No categories available yet.</p>
+        }
+      </div>
+    </section>
+
+    <!-- Featured Courses -->
+    @if (featuredCourses().length > 0) {
+      <section class="py-24 bg-slate-50">
+        <div class="max-w-5xl mx-auto px-4">
+          <div class="flex flex-col items-center justify-center text-center mb-20">
+            <div class="space-y-4">
+              <div class="flex flex-col items-center gap-4">
+                <div class="h-2 w-24 bg-indigo-600 rounded-full"></div>
+                <h3 class="text-4xl md:text-5xl font-black text-slate-900 italic uppercase tracking-tighter">Featured Courses</h3>
+              </div>
+              <p class="text-slate-400 font-bold uppercase tracking-[0.3em] text-[10px]">Top rated courses across all tracks</p>
+            </div>
+            <a routerLink="/courses" class="mt-8 inline-flex items-center gap-2 px-10 py-4 border-2 border-slate-200 hover:border-indigo-600 text-slate-600 font-black uppercase tracking-widest text-xs rounded-2xl bg-white">
+              View All <app-icon name="ChevronRight" [size]="18"></app-icon>
+            </a>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
+            @for (course of featuredCourses(); track course.id) {
+              <app-course-card [course]="course"></app-course-card>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- Courses by Category (mirrors React Home) -->
+    @for (cat of categories(); track cat.id) {
+      @if (getCoursesByCategory(cat.name).length > 0) {
+        <section class="py-24 bg-white">
+          <div class="max-w-5xl mx-auto px-4">
+            <div class="flex flex-col items-center justify-center text-center mb-20">
+              <div class="space-y-4">
+                <div class="flex flex-col items-center gap-4">
+                  <div class="h-2 w-24 bg-indigo-600 rounded-full"></div>
+                  <h3 class="text-4xl md:text-5xl font-black text-slate-900 italic uppercase tracking-tighter">{{ cat.name }} Mastery</h3>
+                </div>
+                <p class="text-slate-400 font-bold uppercase tracking-[0.3em] text-[10px]">Top rated courses in this track</p>
+              </div>
+              <a [routerLink]="['/courses']" [queryParams]="{ category: cat.name }" class="mt-8 inline-flex items-center gap-2 px-10 py-4 border-2 border-slate-200 hover:border-indigo-600 text-slate-600 font-black uppercase tracking-widest text-xs rounded-2xl bg-white">
+                View All <app-icon name="ChevronRight" [size]="18"></app-icon>
+              </a>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
+              @for (course of getCoursesByCategory(cat.name); track course.id) {
+                <app-course-card [course]="course"></app-course-card>
+              }
+            </div>
+          </div>
+        </section>
+      }
+    }
+
+    <!-- How It Works -->
+    <section class="py-24 bg-slate-50">
+      <div class="max-w-5xl mx-auto px-4 text-center">
+        <h2 class="text-3xl md:text-4xl font-black text-slate-900 tracking-tight mb-4">How It Works</h2>
+        <p class="text-slate-500 mb-16">Start learning in three simple steps</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div class="bg-white p-10 rounded-[2.5rem] border border-slate-100 shadow-sm">
+            <div class="w-16 h-16 rounded-3xl bg-indigo-50 flex items-center justify-center text-indigo-600 mx-auto mb-6">
+              <app-icon name="Search" [size]="28"></app-icon>
+            </div>
+            <h3 class="font-black text-slate-900 text-xl mb-3">1. Choose a Course</h3>
+            <p class="text-slate-500 font-medium">Browse premium batches by class, subject or skill and pick the one that fits your goal.</p>
+          </div>
+          <div class="bg-white p-10 rounded-[2.5rem] border border-slate-100 shadow-sm">
+            <div class="w-16 h-16 rounded-3xl bg-emerald-50 flex items-center justify-center text-emerald-600 mx-auto mb-6">
+              <app-icon name="CreditCard" [size]="28"></app-icon>
+            </div>
+            <h3 class="font-black text-slate-900 text-xl mb-3">2. Enroll &amp; Pay</h3>
+            <p class="text-slate-500 font-medium">Enroll with bKash, Nagad or Rocket. Your order is confirmed after admin approval.</p>
+          </div>
+          <div class="bg-white p-10 rounded-[2.5rem] border border-slate-100 shadow-sm">
+            <div class="w-16 h-16 rounded-3xl bg-amber-50 flex items-center justify-center text-amber-600 mx-auto mb-6">
+              <app-icon name="GraduationCap" [size]="28"></app-icon>
+            </div>
+            <h3 class="font-black text-slate-900 text-xl mb-3">3. Learn &amp; Get Certified</h3>
+            <p class="text-slate-500 font-medium">Watch HD lessons, take chapter-wise exams and earn a verified certificate.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-40 px-6 bg-white overflow-hidden relative">
+      <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-24 items-center">
+          <div class="space-y-16">
+            <div class="space-y-6">
+              <div class="text-indigo-600 font-black uppercase tracking-[0.4em] text-xs">Get in Touch</div>
+              <h2 class="text-6xl font-black text-slate-900 italic uppercase tracking-tighter leading-tight">Expert Support<br />At Your Service</h2>
+              <p class="text-xl text-slate-500 max-w-md font-medium leading-relaxed italic">Our academic counselors are available to guide you through your career journey.</p>
+            </div>
+            <div class="space-y-10">
+              <div class="flex items-center gap-10">
+                <div class="w-20 h-20 rounded-3xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 shadow-2xl shadow-slate-200/50">
+                  <app-icon name="Phone" [size]="32"></app-icon>
+                </div>
+                <div>
+                  <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Direct Hotline</p>
+                  <p class="text-2xl font-black text-slate-900 tracking-tighter italic">+880 1601-929244</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-10">
+                <div class="w-20 h-20 rounded-3xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 shadow-2xl shadow-slate-200/50">
+                  <app-icon name="Mail" [size]="32"></app-icon>
+                </div>
+                <div>
+                  <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Support Email</p>
+                  <p class="text-2xl font-black text-slate-900 tracking-tighter italic">support&#64;edumentorbd.com</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-10">
+                <div class="w-20 h-20 rounded-3xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 shadow-2xl shadow-slate-200/50">
+                  <app-icon name="Globe" [size]="32"></app-icon>
+                </div>
+                <div>
+                  <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Regional Office</p>
+                  <p class="text-2xl font-black text-slate-900 tracking-tighter italic">Mirpur-10, Dhaka - 1216</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <form (ngSubmit)="submitContact()" class="bg-white p-12 rounded-[3.5rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.12)] border border-slate-100 space-y-8">
+            <div class="space-y-6">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-2">
+                  <label for="contact-name" class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Full Name</label>
+                  <input
+                    id="contact-name"
+                    name="contactName"
+                    required
+                    [(ngModel)]="contactName"
+                    class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-5 text-slate-900 focus:bg-white focus:border-indigo-600 outline-none transition-all placeholder:text-slate-300 font-bold"
+                    placeholder="Noman"
+                  />
+                </div>
+                <div class="space-y-2">
+                  <label for="contact-info" class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Contact Info</label>
+                  <input
+                    id="contact-info"
+                    name="contactInfo"
+                    required
+                    [(ngModel)]="contactInfo"
+                    class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-5 text-slate-900 focus:bg-white focus:border-indigo-600 outline-none transition-all placeholder:text-slate-300 font-bold"
+                    placeholder="Email or Phone"
+                  />
+                </div>
+              </div>
+              <div class="space-y-2">
+                <label for="contact-message" class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Message</label>
+                <textarea
+                  id="contact-message"
+                  name="contactMessage"
+                  required
+                  rows="4"
+                  [(ngModel)]="contactMessage"
+                  class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-6 py-5 text-slate-900 focus:bg-white focus:border-indigo-600 outline-none transition-all placeholder:text-slate-300 font-bold resize-none"
+                  placeholder="How can we help?"
+                ></textarea>
+              </div>
+            </div>
+            <button
+              type="submit"
+              [disabled]="isSubmitting"
+              class="w-full py-5 bg-indigo-600 hover:bg-indigo-700 text-white shadow-2xl shadow-indigo-600/30 font-black uppercase tracking-widest rounded-2xl transition-all active:scale-95 disabled:opacity-40 flex items-center justify-center gap-3"
+            >
+              {{ isSubmitting ? 'Sending...' : 'Send Message' }}
+              <app-icon name="Send" [size]="20"></app-icon>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+}

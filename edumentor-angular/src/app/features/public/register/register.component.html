@@ -1,0 +1,160 @@
+<div class="min-h-screen flex flex-col md:flex-row bg-white relative overflow-hidden">
+  <!-- Left Side: Visual/Branding -->
+  <div class="hidden md:flex md:w-1/2 relative bg-slate-900 overflow-hidden items-center justify-center p-20">
+    <div class="absolute inset-0 z-0">
+      <img
+        src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=2070&auto=format&fit=crop"
+        class="w-full h-full object-cover opacity-30 grayscale"
+        alt="Background"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent"></div>
+    </div>
+
+    <div class="relative z-10 text-white max-w-lg">
+      <h2 class="text-6xl font-black mb-8 leading-tight tracking-tight italic">
+        Join our <span class="text-emerald-500 text-7xl block">Community</span>
+      </h2>
+      <p class="text-slate-300 text-xl font-bold italic leading-relaxed">
+        Access premium batches, track your progress with interactive exams, and get mentored by industry experts.
+      </p>
+
+      <div class="mt-12 space-y-6">
+        @for (item of ['50+ Premium Courses', 'Expert Mentorship', 'Lifetime Access', 'Verified Certificates']; track item) {
+          <div class="flex items-center gap-4 text-slate-400 font-black uppercase tracking-[0.2em] text-[10px]">
+            <div class="w-5 h-5 rounded-full bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20">
+              <div class="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
+            </div>
+            {{ item }}
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Side: Form -->
+  <div class="flex-1 flex items-center justify-center p-8 md:p-12 lg:px-20 py-24 relative overflow-y-auto">
+    <div class="absolute top-0 right-0 w-full h-full overflow-hidden -z-10 opacity-50">
+      <div class="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] bg-emerald-500/10 blur-[120px] rounded-full"></div>
+      <div class="absolute bottom-[-10%] left-[-10%] w-[40%] h-[40%] bg-indigo-500/10 blur-[120px] rounded-full"></div>
+    </div>
+
+    <div class="w-full max-w-md">
+      <div class="text-left mb-10">
+        <h1 class="text-5xl font-black text-slate-900 mb-4 tracking-tight uppercase italic">Sign Up</h1>
+        <p class="text-slate-400 font-bold italic">Start your transformation today.</p>
+      </div>
+
+      <form (ngSubmit)="handleSubmit()" class="space-y-6">
+        <!-- Role Selector -->
+        <div class="flex p-1.5 bg-slate-50 rounded-2xl border border-slate-100 mb-8">
+          <button
+            type="button"
+            (click)="setRole('Student')"
+            class="flex-1 flex items-center justify-center gap-3 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all"
+            [class.bg-white]="role === 'Student'"
+            [class.text-emerald-600]="role === 'Student'"
+            [class.shadow-sm]="role === 'Student'"
+            [class.border]="role === 'Student'"
+            [class.border-slate-100]="role === 'Student'"
+            [class.text-slate-400]="role !== 'Student'"
+          >
+            <app-icon name="User" [size]="14"></app-icon> Student
+          </button>
+          <button
+            type="button"
+            (click)="setRole('Teacher')"
+            class="flex-1 flex items-center justify-center gap-3 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all"
+            [class.bg-white]="role === 'Teacher'"
+            [class.text-emerald-600]="role === 'Teacher'"
+            [class.shadow-sm]="role === 'Teacher'"
+            [class.border]="role === 'Teacher'"
+            [class.border-slate-100]="role === 'Teacher'"
+            [class.text-slate-400]="role !== 'Teacher'"
+          >
+            <app-icon name="UserCheck" [size]="14"></app-icon> Teacher
+          </button>
+        </div>
+
+        <div class="space-y-5">
+          <div class="space-y-1.5">
+            <label for="register-name" class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 ml-1">Full Name</label>
+            <input
+              id="register-name"
+              name="fullName"
+              type="text"
+              required
+              placeholder="e.g. Ferdous Wahid"
+              [(ngModel)]="fullName"
+              class="w-full bg-slate-50 border border-slate-100 rounded-2xl py-4 pl-6 pr-4 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/10 focus:border-emerald-500/20 transition-all font-bold"
+            />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="register-identifier" class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 ml-1">Email or Phone</label>
+            <input
+              id="register-identifier"
+              name="userIdentifier"
+              type="text"
+              required
+              placeholder="e.g. 017xxxxxxxx"
+              [(ngModel)]="userIdentifier"
+              class="w-full bg-slate-50 border border-slate-100 rounded-2xl py-4 pl-6 pr-4 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/10 focus:border-emerald-500/20 transition-all font-bold"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="register-password" class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 ml-1">Password</label>
+              <input
+                id="register-password"
+                name="password"
+                type="password"
+                required
+                placeholder="••••••••"
+                [(ngModel)]="password"
+                class="w-full bg-slate-50 border border-slate-100 rounded-2xl py-4 pl-6 pr-4 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/10 focus:border-emerald-500/20 transition-all font-bold"
+              />
+            </div>
+            <div class="space-y-1.5">
+              <label for="register-confirm" class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 ml-1">Confirm</label>
+              <input
+                id="register-confirm"
+                name="confirmPassword"
+                type="password"
+                required
+                placeholder="••••••••"
+                [(ngModel)]="confirmPassword"
+                class="w-full bg-slate-50 border border-slate-100 rounded-2xl py-4 pl-6 pr-4 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-emerald-500/10 focus:border-emerald-500/20 transition-all font-bold"
+              />
+            </div>
+          </div>
+        </div>
+
+        @if (role === 'Teacher') {
+          <div class="p-5 bg-amber-50 border border-amber-100 rounded-2xl flex items-start gap-4">
+            <app-icon name="ShieldAlert" [size]="18" class="text-amber-500 shrink-0"></app-icon>
+            <p class="text-amber-800 text-[10px] font-black italic uppercase leading-relaxed tracking-wider">
+              Teacher accounts require manual verification by administrators.
+            </p>
+          </div>
+        }
+
+        <button
+          type="submit"
+          [disabled]="isLoading"
+          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-5 rounded-2xl shadow-xl shadow-emerald-600/20 transition-all active:scale-95 flex items-center justify-center gap-4 uppercase tracking-[0.3em] text-xs disabled:opacity-40"
+        >
+          {{ isLoading ? 'Processing...' : (role === 'Teacher' ? 'Apply Now' : 'Register Now') }}
+          @if (!isLoading) {
+            <app-icon name="ArrowRight" [size]="20"></app-icon>
+          }
+        </button>
+      </form>
+
+      <div class="mt-12 text-center text-sm">
+        <span class="text-slate-400 font-bold italic">Already have an account? </span>
+        <a routerLink="/login" class="text-emerald-600 font-black hover:underline ml-2 uppercase tracking-widest text-xs">Sign In here</a>
+      </div>
+    </div>
+  </div>
+</div>

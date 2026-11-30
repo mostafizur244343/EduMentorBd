@@ -1,0 +1,172 @@
+@if (isLoading()) {
+  <div class="flex min-h-[60vh] flex-col items-center justify-center">
+    <div class="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-indigo-500/20 border-t-indigo-500"></div>
+    <p class="text-[10px] font-bold uppercase tracking-widest text-slate-500">Verifying financial records...</p>
+  </div>
+} @else {
+  <div class="space-y-10 pb-20">
+    <!-- Header -->
+    <div class="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+      <div>
+        <h1 class="text-4xl font-black italic text-slate-900">Manage Enrollments</h1>
+        <p class="mt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Transaction Verification &amp; Fulfillment</p>
+      </div>
+      <button
+        type="button"
+        (click)="loadOrders()"
+        class="flex h-12 items-center rounded-xl border border-slate-300 px-5 text-[10px] font-black uppercase tracking-widest text-slate-500 transition-colors hover:text-slate-900"
+      >
+        <app-icon name="RefreshCw" [size]="14" class="mr-2" /> Refresh
+      </button>
+    </div>
+
+    <!-- Filters -->
+    <div class="glass-card flex flex-col gap-6 p-6 md:flex-row">
+      <div class="group relative flex-1">
+        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-indigo-500">
+          <app-icon name="Search" [size]="18" />
+        </span>
+        <input
+          class="w-full rounded-xl border border-slate-300 bg-white py-4 pl-12 pr-4 font-medium text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-indigo-500/50"
+          placeholder="Search by student, TrxID, or course..."
+          [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event)"
+          name="searchTerm"
+        />
+      </div>
+      <div class="flex rounded-xl border border-slate-300 bg-slate-50 p-1">
+        @for (status of statusFilters; track status) {
+          <button
+            type="button"
+            (click)="statusFilter.set(status)"
+            class="rounded-lg px-6 py-2 text-[10px] font-black uppercase tracking-widest transition-all"
+            [class]="statusFilter() === status ? 'bg-indigo-600 text-white shadow-lg' : 'text-slate-500 hover:text-slate-800'"
+          >
+            {{ status }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="glass-card overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50">
+              <th class="px-8 py-5 text-left text-[10px] font-black uppercase tracking-widest text-slate-500">Student</th>
+              <th class="px-8 py-5 text-left text-[10px] font-black uppercase tracking-widest text-slate-500">Payment Proof</th>
+              <th class="px-8 py-5 text-left text-[10px] font-black uppercase tracking-widest text-slate-500">Course details</th>
+              <th class="px-8 py-5 text-left text-[10px] font-black uppercase tracking-widest text-slate-500">Status</th>
+              <th class="px-8 py-5 text-right text-[10px] font-black uppercase tracking-widest text-slate-500">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (order of filteredOrders(); track order.id) {
+              <tr class="group transition-colors hover:bg-slate-50">
+                <td class="px-8 py-6">
+                  <div class="flex items-center gap-4">
+                    <div class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-slate-100 text-sm font-black text-indigo-600">
+                      @if (order.profilePictureUrl) {
+                        <img [src]="order.profilePictureUrl" alt="" class="h-full w-full object-cover" />
+                      } @else {
+                        {{ initial(order.studentName) }}
+                      }
+                    </div>
+                    <div>
+                      <p class="text-sm font-bold text-slate-800">{{ order.studentName }}</p>
+                      <p class="text-[11px] font-medium text-slate-500">{{ order.studentEmail }}</p>
+                      @if (order.studentPhone) {
+                        <p class="mt-0.5 text-[10px] font-black uppercase text-slate-400">{{ order.studentPhone }}</p>
+                      }
+                    </div>
+                  </div>
+                </td>
+                <td class="px-8 py-6">
+                  <div class="space-y-1.5">
+                    <span class="flex w-fit items-center gap-1.5 rounded-md border border-indigo-500/20 bg-indigo-500/10 px-2 py-1 text-[10px] font-black uppercase text-indigo-600">
+                      <app-icon name="CreditCard" [size]="10" /> {{ order.paymentMethod }}
+                    </span>
+                    <p class="text-xs font-bold text-slate-700">TrxID: <span class="font-black text-indigo-600">{{ order.transactionId }}</span></p>
+                    <p class="text-[10px] font-black uppercase text-slate-500">From: {{ order.senderNumber || '—' }}</p>
+                  </div>
+                </td>
+                <td class="px-8 py-6">
+                  <div>
+                    <p class="line-clamp-1 text-sm font-bold italic text-slate-800">{{ order.courseTitle }}</p>
+                    <div class="mt-1.5 flex items-center gap-3">
+                      <span class="text-xs font-black italic text-emerald-600">৳{{ order.totalAmount.toLocaleString() }}</span>
+                      <div class="h-1 w-1 rounded-full bg-slate-300"></div>
+                      <div class="flex items-center gap-1 text-[10px] font-black uppercase text-slate-400">
+                        <app-icon name="Calendar" [size]="10" /> {{ formatDate(order.orderDate) }}
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-8 py-6">
+                  <div class="flex flex-col gap-2">
+                    <span
+                      class="flex w-fit items-center gap-2 rounded-lg border px-4 py-1.5 text-[10px] font-black uppercase tracking-widest"
+                      [class]="order.status === 'Approved'
+                        ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600'
+                        : order.status === 'Rejected'
+                          ? 'border-rose-500/20 bg-rose-500/10 text-rose-500'
+                          : 'border-amber-500/20 bg-amber-500/10 text-amber-600'"
+                    >
+                      <span
+                        class="h-1.5 w-1.5 rounded-full"
+                        [class]="order.status === 'Approved' ? 'bg-emerald-500' : order.status === 'Rejected' ? 'bg-rose-500' : 'animate-pulse bg-amber-500'"
+                      ></span>
+                      {{ order.status }}
+                    </span>
+                    @if (order.status === 'Rejected' && order.statusReason) {
+                      <p class="max-w-[150px] text-[10px] font-medium italic text-rose-500">Reason: {{ order.statusReason }}</p>
+                    }
+                  </div>
+                </td>
+                <td class="px-8 py-6">
+                  <div class="flex items-center justify-end gap-3">
+                    @if (isPending(order)) {
+                      <button
+                        type="button"
+                        (click)="handleProcessOrder(order, true)"
+                        class="flex h-9 items-center rounded-lg bg-emerald-600 px-4 text-[10px] font-black uppercase tracking-widest text-white shadow-lg shadow-emerald-500/20 transition-colors hover:bg-emerald-500"
+                      >
+                        <app-icon name="Check" [size]="14" class="mr-1.5" /> Approve
+                      </button>
+                      <button
+                        type="button"
+                        (click)="handleProcessOrder(order, false)"
+                        title="Reject order"
+                        class="flex h-9 w-9 items-center justify-center rounded-lg border border-rose-500/20 text-rose-500 transition-all hover:bg-rose-500/10"
+                      >
+                        <app-icon name="X" [size]="16" />
+                      </button>
+                    } @else {
+                      <span
+                        class="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest"
+                        [class]="order.status === 'Approved' ? 'text-emerald-600' : 'text-rose-500'"
+                      >
+                        {{ order.status === 'Approved' ? 'Verified' : 'Dismissed' }}
+                      </span>
+                    }
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="px-8 py-20 text-center">
+                  <div class="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-3xl border border-slate-200 bg-slate-50 text-slate-400">
+                    <app-icon name="ShoppingCart" [size]="40" />
+                  </div>
+                  <h3 class="text-lg font-bold text-slate-500">No enrollment records found</h3>
+                  <p class="mt-2 text-sm text-slate-400">Adjust your filters or search for something else.</p>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+}

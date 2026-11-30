@@ -1,0 +1,27 @@
+﻿@model IEnumerable<EduMentorBD.Domain.Entities.Department>
+
+    <li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        Courses
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+        @if(Model != null && Model.Any())
+        {
+            foreach(var dept in Model)
+            {
+                <li>
+                    <a class="dropdown-item" href="/Home/Browse?departmentId=@dept.Id">
+                        @dept.Name
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider" /></li>
+            }
+        }
+        else
+        {
+            <li>
+                <span class="dropdown-item">No Categories Found</span>
+            </li>
+        }
+    </ul>
+</li>

@@ -1,0 +1,98 @@
+@if (loading()) {
+  <div class="flex flex-col items-center justify-center h-[60vh]">
+    <div class="w-12 h-12 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin mb-4"></div>
+    <p class="text-slate-500 font-bold uppercase tracking-widest text-[10px]">Loading your profile...</p>
+  </div>
+} @else {
+  <div class="max-w-4xl mx-auto space-y-10">
+    <div class="flex items-center gap-6">
+      <div class="w-24 h-24 rounded-3xl bg-indigo-600 flex items-center justify-center text-white text-4xl font-black shadow-2xl shadow-indigo-600/30">
+        {{ initial() }}
+      </div>
+      <div>
+        <h1 class="text-3xl font-bold text-slate-900">{{ form.fullName }}</h1>
+        <p class="text-slate-500 font-bold flex items-center gap-2 mt-1 uppercase tracking-widest text-xs">
+          <app-icon name="ShieldCheck" [size]="14" class="text-indigo-500"></app-icon> Student Account
+        </p>
+      </div>
+    </div>
+
+    <form (ngSubmit)="save()" class="space-y-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="glass-card p-8 space-y-6">
+          <h3 class="text-sm font-bold uppercase tracking-widest text-slate-500 flex items-center gap-2 mb-4">
+            <app-icon name="User" [size]="16"></app-icon> Personal Information
+          </h3>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Full Name</label>
+            <input type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-500 outline-none" [(ngModel)]="form.fullName" name="fullName" disabled />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Email Address</label>
+            <input type="email" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-500 outline-none" [(ngModel)]="form.email" name="email" disabled />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Guardian Name</label>
+            <input type="text" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-700 outline-none focus:border-indigo-500" [(ngModel)]="form.guardianName" name="guardianName" placeholder="Enter guardian's name" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Guardian Phone</label>
+            <input type="tel" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-700 outline-none focus:border-indigo-500" [(ngModel)]="form.guardianPhone" name="guardianPhone" placeholder="017XXXXXXXX" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Phone Number</label>
+            <input type="tel" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-700 outline-none focus:border-indigo-500" [(ngModel)]="form.phoneNumber" name="phoneNumber" placeholder="01XXXXXXXXX" />
+          </div>
+        </div>
+
+        <div class="glass-card p-8 space-y-6">
+          <h3 class="text-sm font-bold uppercase tracking-widest text-slate-500 flex items-center gap-2 mb-4">
+            <app-icon name="School" [size]="16"></app-icon> Academic Information
+          </h3>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Class/Level</label>
+              <input type="text" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-700 outline-none focus:border-indigo-500" [(ngModel)]="form.classLevel" name="classLevel" placeholder="e.g. Class 10" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Board</label>
+              <input type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-500 outline-none" [(ngModel)]="form.board" name="board" disabled />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">School Name</label>
+            <input type="text" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-700 outline-none focus:border-indigo-500" [(ngModel)]="form.schoolName" name="schoolName" placeholder="Name of your school" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">College Name</label>
+            <input type="text" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-700 outline-none focus:border-indigo-500" [(ngModel)]="form.collegeName" name="collegeName" placeholder="Name of your college (if applicable)" />
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Exam Year</label>
+              <input type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-500 outline-none" [(ngModel)]="form.examYear" name="examYear" disabled />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Roll Number</label>
+              <input type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-500 outline-none" [(ngModel)]="form.studentId" name="studentId" disabled />
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Bio</label>
+            <textarea rows="3" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-slate-700 outline-none focus:border-indigo-500" [(ngModel)]="form.bio" name="bio" placeholder="A short bio about yourself"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-4">
+        <button type="submit" [disabled]="saving()" class="btn-primary px-12 py-4 rounded-2xl text-base font-bold shadow-xl shadow-indigo-600/20 inline-flex items-center gap-2 disabled:opacity-50">
+          <app-icon name="Save" [size]="20"></app-icon>
+          {{ saving() ? 'Saving...' : 'Save Profile Changes' }}
+        </button>
+      </div>
+    </form>
+  </div>
+}

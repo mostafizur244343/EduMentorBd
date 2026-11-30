@@ -1,0 +1,256 @@
+@if (loading()) {
+  <div class="flex flex-col items-center justify-center h-[60vh]">
+    <div class="w-16 h-16 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin mb-4"></div>
+    <p class="text-slate-500 font-bold uppercase tracking-widest text-xs">Preparing your classroom...</p>
+  </div>
+} @else {
+  <div class="space-y-6">
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-4">
+      <div class="flex items-center gap-4 min-w-0">
+        <a routerLink="/student/dashboard" class="p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-indigo-600">
+          <app-icon name="ArrowLeft" [size]="20"></app-icon>
+        </a>
+        <div class="min-w-0">
+          <h1 class="text-lg font-bold text-slate-900 truncate">{{ course()?.title }}</h1>
+          <div class="flex items-center gap-2 mt-1">
+            <div class="w-24 h-1 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-500" [style.width.%]="progress()"></div>
+            </div>
+            <span class="text-[10px] font-bold text-slate-500 uppercase">{{ progress() }}% Complete</span>
+          </div>
+        </div>
+      </div>
+      <button type="button" (click)="nextLesson()" class="btn-primary hidden md:inline-flex items-center gap-1 text-sm">
+        Next Lesson <app-icon name="ChevronRight" [size]="18"></app-icon>
+      </button>
+    </header>
+
+    <div class="flex flex-col lg:flex-row gap-8 items-start">
+      <!-- Play Area -->
+      <main class="flex-1 min-w-0 w-full">
+        <div class="aspect-video w-full bg-black rounded-2xl overflow-hidden relative">
+          @if (currentLesson()?.videoUrl; as videoUrl) {
+            @if (isYouTube(videoUrl)) {
+              <iframe
+                class="w-full h-full"
+                [src]="embedUrl(videoUrl)"
+                [title]="currentLesson()?.title"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            } @else {
+              <video class="w-full h-full" [src]="videoUrl" controls></video>
+            }
+          } @else {
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-slate-500">
+              <app-icon name="PlayCircle" [size]="64" class="mb-4 opacity-30"></app-icon>
+              <p class="font-bold uppercase tracking-widest text-sm">No video content for this lesson</p>
+            </div>
+          }
+        </div>
+
+        <div class="mt-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
+            <div>
+              <h2 class="text-3xl font-bold text-slate-900 mb-2">{{ currentLesson()?.title }}</h2>
+              <p class="text-slate-500 text-sm font-medium">
+                {{ currentLesson()?.duration ? (currentLesson()!.duration + ' min') : '' }}
+                {{ currentLesson()?.duration ? ' • ' : '' }}Bi-lingual Support Enabled
+              </p>
+            </div>
+            @if (currentLesson(); as lesson) {
+              <button
+                type="button"
+                (click)="toggleComplete(lesson.id)"
+                class="rounded-2xl px-8 py-3 text-base font-bold transition-transform hover:scale-105"
+                [ngClass]="isCompleted(lesson.id) ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/30' : 'btn-primary'"
+              >
+                @if (isCompleted(lesson.id)) {
+                  <span class="flex items-center gap-2"><app-icon name="CheckCircle2" [size]="24"></app-icon> Completed</span>
+                } @else {
+                  Mark as Finished
+                }
+              </button>
+            }
+          </div>
+
+          <!-- Certificates for this course -->
+          @if (certificates().length > 0) {
+            <div class="glass-card p-6 mb-6 flex flex-wrap items-center gap-4">
+              <app-icon name="Award" [size]="28" class="text-emerald-500"></app-icon>
+              <div class="flex-1">
+                <h3 class="font-bold text-slate-900">Certificate earned for this course</h3>
+                @for (cert of certificates(); track cert.id) {
+                  <p class="text-sm text-slate-500">{{ cert.courseTitle }} — issued {{ formatDate(cert.issuedAt) }}</p>
+                }
+              </div>
+              <a routerLink="/verify-certificate" class="text-indigo-600 font-bold text-sm">Verify Certificate</a>
+            </div>
+          }
+
+          <!-- Tabs -->
+          <div class="glass-card mb-8">
+            <div class="flex border-b border-slate-200 px-2 overflow-x-auto">
+              <button type="button" (click)="setTab('desc')" class="flex items-center gap-2 px-6 py-4 text-xs font-bold uppercase tracking-widest border-b-2 transition-all shrink-0" [ngClass]="activeTab() === 'desc' ? 'border-indigo-500 text-indigo-600 bg-indigo-500/5' : 'border-transparent text-slate-500 hover:text-slate-700'">
+                <app-icon name="Info" [size]="16"></app-icon> Description
+              </button>
+              <button type="button" (click)="setTab('res')" class="flex items-center gap-2 px-6 py-4 text-xs font-bold uppercase tracking-widest border-b-2 transition-all shrink-0" [ngClass]="activeTab() === 'res' ? 'border-indigo-500 text-indigo-600 bg-indigo-500/5' : 'border-transparent text-slate-500 hover:text-slate-700'">
+                <app-icon name="FileBox" [size]="16"></app-icon> Resources
+              </button>
+              <button type="button" (click)="setTab('rev')" class="flex items-center gap-2 px-6 py-4 text-xs font-bold uppercase tracking-widest border-b-2 transition-all shrink-0" [ngClass]="activeTab() === 'rev' ? 'border-indigo-500 text-indigo-600 bg-indigo-500/5' : 'border-transparent text-slate-500 hover:text-slate-700'">
+                <app-icon name="Star" [size]="16"></app-icon> Reviews
+              </button>
+              <button type="button" (click)="setTab('qa')" class="flex items-center gap-2 px-6 py-4 text-xs font-bold uppercase tracking-widest border-b-2 transition-all shrink-0" [ngClass]="activeTab() === 'qa' ? 'border-indigo-500 text-indigo-600 bg-indigo-500/5' : 'border-transparent text-slate-500 hover:text-slate-700'">
+                <app-icon name="MessageSquare" [size]="16"></app-icon> Questions
+              </button>
+            </div>
+
+            <div class="p-8 min-h-[300px]">
+              @if (activeTab() === 'desc') {
+                <p class="text-slate-700 leading-relaxed">{{ currentLesson()?.description || 'No description provided.' }}</p>
+              } @else if (activeTab() === 'res') {
+                <div class="flex flex-col items-center justify-center py-10 text-slate-500 italic">
+                  No downloadable resources for this lesson.
+                </div>
+              } @else if (activeTab() === 'rev') {
+                <div class="space-y-8">
+                  <div class="bg-slate-50 p-8 rounded-3xl border border-slate-200">
+                    <h4 class="text-xl font-bold text-slate-900 mb-4">Share your experience</h4>
+                    <div class="flex items-center gap-2 mb-6">
+                      @for (star of [1, 2, 3, 4, 5]; track star) {
+                        <button type="button" (click)="rating = star" [attr.aria-label]="'Rate ' + star + ' stars'">
+                          <app-icon name="Star" [size]="32" [class]="star <= rating ? 'text-amber-400' : 'text-slate-300'"></app-icon>
+                        </button>
+                      }
+                      @if (rating > 0) {
+                        <span class="ml-4 font-bold text-indigo-600 uppercase tracking-widest text-xs">{{ ratingLabel() }}</span>
+                      }
+                    </div>
+                    <textarea
+                      class="w-full bg-white border border-slate-200 rounded-2xl p-6 outline-none focus:border-indigo-500 transition-colors text-slate-700 mb-6"
+                      rows="4"
+                      placeholder="What did you think of this course?"
+                      [(ngModel)]="reviewComment"
+                    ></textarea>
+                    <button type="button" class="btn-primary" [disabled]="submittingReview()" (click)="submitReview()">
+                      {{ submittingReview() ? 'Posting...' : 'Post Review' }}
+                    </button>
+                  </div>
+                </div>
+              } @else if (activeTab() === 'qa') {
+                <div class="space-y-10">
+                  <div class="flex gap-4 items-start">
+                    <input
+                      class="flex-1 bg-white border border-slate-200 rounded-xl px-6 py-4 outline-none focus:border-indigo-500 transition-colors"
+                      placeholder="Stuck on something? Ask the community..."
+                      [(ngModel)]="newQuestion"
+                      (keydown.enter)="askQuestion()"
+                    />
+                    <button type="button" class="btn-primary" [disabled]="asking()" (click)="askQuestion()">
+                      {{ asking() ? 'Asking...' : 'Ask' }}
+                    </button>
+                  </div>
+                  <div class="space-y-6">
+                    @if (lessonQuestions().length === 0) {
+                      <div class="text-center py-10 text-slate-500 font-medium italic">No questions for this lesson yet. Be the first!</div>
+                    } @else {
+                      @for (q of lessonQuestions(); track q.id) {
+                        <div class="glass-card p-6">
+                          <div class="flex items-center gap-3 mb-4">
+                            <div class="w-8 h-8 rounded-full bg-indigo-500/10 text-indigo-600 flex items-center justify-center font-bold text-xs uppercase">
+                              {{ (q.studentName?.[0] || '?') }}
+                            </div>
+                            <div>
+                              <p class="text-sm font-bold text-slate-900">{{ q.studentName }}</p>
+                              <p class="text-[10px] text-slate-500 font-bold uppercase">{{ formatDate(q.createdAt) }}</p>
+                            </div>
+                          </div>
+                          <p class="text-slate-700 text-sm mb-6 leading-relaxed">{{ q.content }}</p>
+                          <div class="pl-6 border-l-2 border-slate-200 space-y-4">
+                            @for (a of q.answers; track a.id) {
+                              <div class="p-4 rounded-2xl" [ngClass]="a.isTeacherAnswer ? 'bg-indigo-500/10 border border-indigo-500/20' : 'bg-slate-50'">
+                                <div class="flex items-center gap-2 mb-2">
+                                  <span class="text-xs font-bold" [ngClass]="a.isTeacherAnswer ? 'text-indigo-600' : 'text-slate-500'">{{ a.userName }}</span>
+                                  @if (a.isTeacherAnswer) {
+                                    <span class="text-[8px] font-black bg-indigo-500 text-white px-1.5 py-0.5 rounded uppercase">Instructor</span>
+                                  }
+                                </div>
+                                <p class="text-xs text-slate-700 leading-relaxed">{{ a.content }}</p>
+                              </div>
+                            }
+                            <div class="flex gap-2">
+                              <input
+                                class="flex-1 bg-white border border-slate-200 rounded-xl px-4 py-2 text-sm outline-none focus:border-indigo-500"
+                                placeholder="Write an answer..."
+                                [(ngModel)]="answerDrafts[q.id]"
+                                (keydown.enter)="postAnswer(q.id)"
+                              />
+                              <button type="button" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold disabled:opacity-50" [disabled]="answering()[q.id]" (click)="postAnswer(q.id)">
+                                Reply
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      }
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Curriculum Sidebar -->
+      <aside class="w-full lg:w-96 bg-white border border-slate-200 rounded-2xl hidden lg:flex flex-col shrink-0 overflow-hidden">
+        <div class="p-6 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="font-bold text-xs uppercase tracking-widest text-slate-500">Course Curriculum</h3>
+          <span class="text-[10px] font-bold bg-indigo-500/10 text-indigo-600 px-2 py-0.5 rounded-full border border-indigo-500/20">
+            {{ totalLessons() }} LESSONS
+          </span>
+        </div>
+        <div class="flex-1 overflow-y-auto">
+          @for (section of sections(); track section.id; let sIdx = $index) {
+            <div>
+              <div class="p-4 bg-slate-50 text-[10px] font-bold tracking-widest text-slate-500 uppercase border-y border-slate-200">
+                <span>Section {{ sIdx + 1 }}: {{ section.title }}</span>
+              </div>
+              <div>
+                @for (lesson of section.lessons; track lesson.id) {
+                  <button
+                    type="button"
+                    (click)="selectLesson(lesson)"
+                    class="w-full flex items-center gap-4 p-5 text-left transition-all group relative"
+                    [ngClass]="currentLesson()?.id === lesson.id ? 'bg-indigo-500/5 text-indigo-600' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'"
+                  >
+                    @if (currentLesson()?.id === lesson.id) {
+                      <div class="absolute left-0 top-0 bottom-0 w-1 bg-indigo-500"></div>
+                    }
+                    <div class="shrink-0">
+                      @if (isCompleted(lesson.id)) {
+                        <app-icon name="CheckCircle2" [size]="20" class="text-emerald-500"></app-icon>
+                      } @else {
+                        <app-icon name="Circle" [size]="20" class="text-slate-300 group-hover:text-slate-400"></app-icon>
+                      }
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-sm font-bold truncate" [class.text-slate-900]="currentLesson()?.id === lesson.id">{{ lesson.title }}</p>
+                      <div class="flex items-center gap-2 mt-1 opacity-60">
+                        <app-icon name="Play" [size]="10"></app-icon>
+                        <span class="text-[10px] font-bold uppercase tracking-wider">Video Lesson{{ lesson.duration ? ' • ' + lesson.duration + ' min' : '' }}</span>
+                      </div>
+                    </div>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+          @if (sections().length === 0) {
+            <p class="p-6 text-slate-500 text-sm">No lessons in this course yet.</p>
+          }
+        </div>
+      </aside>
+    </div>
+  </div>
+}

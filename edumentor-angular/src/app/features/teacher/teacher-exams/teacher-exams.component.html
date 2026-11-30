@@ -1,0 +1,301 @@
+@if (loading()) {
+  <div class="flex flex-col items-center justify-center min-h-[60vh]">
+    <div class="w-12 h-12 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin mb-4"></div>
+    <p class="text-slate-500 font-bold uppercase tracking-widest text-[10px]">Loading assessments...</p>
+  </div>
+} @else if (courseId() === null) {
+  <!-- No course selected: pick one of the teacher's courses -->
+  <div class="space-y-10 pb-20">
+    <div>
+      <h1 class="text-3xl font-black text-slate-900 italic">Exam Manager</h1>
+      <p class="text-slate-500 font-bold uppercase tracking-widest text-[10px] mt-1">Course Assessment Center</p>
+    </div>
+    @if (courses().length === 0) {
+      <div class="glass-card py-20 text-center">
+        <div class="w-20 h-20 bg-slate-100 rounded-3xl flex items-center justify-center mx-auto text-indigo-600 mb-6">
+          <app-icon name="ClipboardList" [size]="40"></app-icon>
+        </div>
+        <h2 class="text-2xl font-black text-slate-900">No courses yet</h2>
+        <p class="text-slate-500 font-bold uppercase tracking-widest text-[10px] mt-2">Create a course first, then add exams to it</p>
+        <a routerLink="/teacher/create" class="btn-primary h-12 px-8 rounded-xl inline-flex items-center mt-8">Create a Course</a>
+      </div>
+    } @else {
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @for (course of courses(); track course.id) {
+          <a [routerLink]="['/teacher/exams', course.id]" class="glass-card p-8 group hover:border-indigo-500/30 transition-all block">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center shrink-0">
+                <app-icon name="Award" [size]="20"></app-icon>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 line-clamp-1">{{ course.title }}</h3>
+            </div>
+            <p class="text-sm text-slate-500 line-clamp-2 min-h-[40px]">{{ course.description || 'No description provided.' }}</p>
+            <div class="flex items-center justify-between pt-4 mt-4 border-t border-slate-100">
+              <span class="text-[11px] font-black text-slate-500 uppercase">{{ course.enrollmentCount || 0 }} students · ৳{{ course.price || 0 }}</span>
+              <span class="text-indigo-600 text-[10px] font-black uppercase tracking-widest inline-flex items-center gap-1">Manage Exams <app-icon name="ChevronRight" [size]="14"></app-icon></span>
+            </div>
+          </a>
+        }
+      </div>
+    }
+  </div>
+} @else {
+  <div class="space-y-10 pb-20">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="flex items-center gap-6">
+        <a [routerLink]="['/teacher/manage-course', courseId()]" class="p-2 bg-white border border-slate-200 rounded-xl text-slate-500 hover:text-slate-900 inline-flex">
+          <app-icon name="ArrowLeft" [size]="20"></app-icon>
+        </a>
+        <div>
+          <h1 class="text-3xl font-black text-slate-900 italic">Exam Manager</h1>
+          <p class="text-slate-500 font-bold uppercase tracking-widest text-[10px] mt-1">Course Assessment Center</p>
+        </div>
+      </div>
+      @if (!showForm) {
+        <button type="button" (click)="handleCreateNew()" class="btn-primary h-12 px-8 rounded-xl shadow-xl shadow-indigo-600/20 inline-flex items-center gap-2">
+          <app-icon name="Plus" [size]="20"></app-icon> Create New Exam
+        </button>
+      }
+    </div>
+
+    @if (!showForm) {
+      @if (exams().length === 0) {
+        <div class="glass-card py-20 text-center">
+          <div class="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto text-slate-400 mb-6">
+            <app-icon name="Award" [size]="40"></app-icon>
+          </div>
+          <h3 class="text-xl font-bold text-slate-700 mb-2">No exams yet</h3>
+          <p class="text-slate-500 mb-8">Create your first assessment for this course.</p>
+          <button type="button" (click)="handleCreateNew()" class="btn-primary">Create New Exam</button>
+        </div>
+      } @else {
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          @for (exam of exams(); track exam.id) {
+            <div class="glass-card p-8 group hover:border-indigo-500/30 transition-all relative overflow-hidden">
+              <div class="absolute top-0 right-0 p-4 opacity-0 group-hover:opacity-100 transition-opacity">
+                <button type="button" (click)="handleEdit(exam)" title="Edit exam" class="p-2 text-slate-400 hover:text-slate-900 inline-flex">
+                  <app-icon name="Edit" [size]="16"></app-icon>
+                </button>
+              </div>
+              <div class="space-y-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center shrink-0">
+                    <app-icon name="Award" [size]="20"></app-icon>
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="text-lg font-bold text-slate-900 italic line-clamp-1">{{ exam.title }}</h3>
+                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest">{{ exam.examType }}</span>
+                  </div>
+                </div>
+                <p class="text-sm text-slate-500 line-clamp-2 min-h-[40px]">{{ exam.description || 'No description provided.' }}</p>
+                @if (exam.scheduleDate) {
+                  <p class="text-[11px] font-bold text-slate-400">Scheduled: {{ fmtDate(exam.scheduleDate) }}</p>
+                }
+                <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                  <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-1.5 text-slate-500 text-[11px] font-black uppercase">
+                      <app-icon name="Clock" [size]="12"></app-icon> {{ exam.duration }}m
+                    </div>
+                    <div class="flex items-center gap-1.5 text-slate-500 text-[11px] font-black uppercase">
+                      <app-icon name="Award" [size]="12"></app-icon> {{ exam.totalMarks }} Marks
+                    </div>
+                    <div class="text-slate-500 text-[11px] font-black uppercase">{{ exam.questions?.length ?? 0 }} Qs</div>
+                  </div>
+                  <button type="button" (click)="handleEdit(exam)" class="text-indigo-600 text-[10px] font-black uppercase tracking-widest hover:bg-indigo-50 p-1 rounded inline-flex items-center gap-1">
+                    Edit Details <app-icon name="ChevronRight" [size]="14"></app-icon>
+                  </button>
+                </div>
+                <button type="button" (click)="viewExamResults(exam)" class="text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-indigo-600 inline-flex items-center gap-1">
+                  {{ resultsExamId === exam.id ? 'Hide results' : 'View results' }} <app-icon name="ChevronRight" [size]="12"></app-icon>
+                </button>
+                @if (resultsExamId === exam.id) {
+                  <div class="border-t border-slate-100 pt-4 space-y-2">
+                    @if (results().length === 0) {
+                      <p class="text-xs font-bold text-slate-400 italic">No submissions for this exam yet.</p>
+                    } @else {
+                      @for (r of results(); track r.attemptId) {
+                        <div class="flex items-center justify-between text-xs">
+                          <span class="font-bold text-slate-700">{{ r.studentName }} <span class="text-slate-400 font-medium">({{ r.studentEmail }})</span></span>
+                          <span class="font-black text-slate-900">{{ r.score }}/{{ r.totalMarks }}</span>
+                        </div>
+                      }
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Course submissions -->
+      <div class="glass-card overflow-hidden">
+        <div class="p-8 border-b border-slate-50">
+          <h3 class="text-xl font-black text-slate-900 italic uppercase tracking-tighter">Course Submissions</h3>
+          <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">All exam attempts for this course</p>
+        </div>
+        @if (loadingSubmissions()) {
+          <p class="p-8 text-sm font-bold text-slate-400">Loading submissions...</p>
+        } @else if (submissions().length === 0) {
+          <p class="p-8 text-sm font-bold text-slate-400 italic">No submissions yet.</p>
+        } @else {
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/50">
+                  <th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Student</th>
+                  <th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Score</th>
+                  <th class="p-6 text-[10px] font-black text-slate-400 uppercase tracking-widest">Submitted</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-50">
+                @for (s of submissions(); track s.attemptId) {
+                  <tr class="hover:bg-slate-50/50">
+                    <td class="p-6">
+                      <div class="text-sm font-bold text-slate-900">{{ s.studentName }}</div>
+                      <div class="text-xs text-slate-400">{{ s.studentEmail }}</div>
+                    </td>
+                    <td class="p-6 text-sm font-black text-slate-900">{{ s.score }}/{{ s.totalMarks }}</td>
+                    <td class="p-6 text-xs font-bold text-slate-500">{{ fmtDate(s.submittedAt) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    } @else {
+      <!-- Create / edit form -->
+      <form (ngSubmit)="handleSave()" class="space-y-10">
+        <div class="glass-card p-10 space-y-8">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-black text-slate-900 italic flex items-center gap-2">{{ editingExam ? 'Edit Assessment' : 'New Assessment' }}</h2>
+            <button type="button" (click)="showForm = false" class="text-slate-400 hover:text-slate-900 inline-flex">
+              <app-icon name="X" [size]="20"></app-icon>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="md:col-span-2">
+              <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Exam Title *</label>
+              <input type="text" placeholder="e.g., Weekly Quiz #1" required [(ngModel)]="formTitle" name="formTitle" class="w-full bg-white border border-slate-200 rounded-xl px-4 h-14 font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Duration (Minutes)</label>
+              <input type="number" min="1" required [(ngModel)]="formDuration" name="formDuration" class="w-full bg-white border border-slate-200 rounded-xl px-4 h-14 font-black text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none" />
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Description</label>
+              <textarea placeholder="Instructions for students..." [(ngModel)]="formDescription" name="formDescription" class="w-full bg-white border border-slate-200 rounded-xl p-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-medium h-32 resize-none"></textarea>
+            </div>
+            <div>
+              <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Exam Type</label>
+              <select [(ngModel)]="formExamType" name="formExamType" class="w-full h-14 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-black cursor-pointer">
+                @for (t of examTypes; track t) { <option [value]="t">{{ t }}</option> }
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Schedule Date (optional)</label>
+              <input type="datetime-local" [(ngModel)]="formScheduleDate" name="formScheduleDate" class="w-full h-14 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-bold" />
+            </div>
+            <div class="md:col-span-2 flex items-end">
+              <p class="text-sm font-bold text-slate-500">Total marks (auto): <span class="text-slate-900 font-black">{{ totalMarks() }}</span></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">Questions ({{ questions.length }})</h3>
+            <button type="button" (click)="addQuestion()" class="text-indigo-600 text-[10px] font-black uppercase tracking-widest hover:bg-indigo-50 h-10 px-4 rounded-xl border border-indigo-500/20 inline-flex items-center gap-2">
+              <app-icon name="Plus" [size]="16"></app-icon> Add Question
+            </button>
+          </div>
+
+          <div class="space-y-6">
+            @for (q of questions; track $index; let qIdx = $index) {
+              <div class="glass-card p-8 bg-white">
+                <div class="flex items-center justify-between mb-6">
+                  <span class="text-[10px] font-black text-indigo-600 uppercase tracking-[0.2em] bg-indigo-500/10 px-3 py-1 rounded-lg border border-indigo-500/20">Question {{ qIdx + 1 }}</span>
+                  <button type="button" (click)="removeQuestion(qIdx)" title="Remove question" class="text-slate-400 hover:text-rose-500 p-2 inline-flex">
+                    <app-icon name="Trash2" [size]="18"></app-icon>
+                  </button>
+                </div>
+
+                <div class="space-y-6">
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="md:col-span-2">
+                      <input type="text" placeholder="What is the question?" [(ngModel)]="q.questionText" [name]="'qText' + qIdx" class="w-full bg-white border border-slate-200 rounded-xl px-4 h-12 font-bold text-lg text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Type</label>
+                      <select [(ngModel)]="q.questionType" [name]="'qType' + qIdx" (ngModelChange)="onQuestionTypeChange(q)" class="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-bold cursor-pointer">
+                        <option value="MCQ">MCQ</option>
+                        <option value="Written">Written</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  @if (q.questionType === 'MCQ') {
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                      <div class="space-y-4">
+                        <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Multiple Choice Options</p>
+                        <div class="grid grid-cols-1 gap-3">
+                          @for (opt of q.options; track $index; let oIdx = $index) {
+                            <div class="flex gap-3">
+                              <div class="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 text-slate-500 font-black">{{ optionLabels[oIdx] ?? (oIdx + 1) }}</div>
+                              <input type="text" [placeholder]="'Option ' + (optionLabels[oIdx] ?? (oIdx + 1))" [(ngModel)]="q.options[oIdx]" [name]="'q' + qIdx + 'opt' + oIdx" class="flex-1 bg-white border border-slate-200 rounded-xl px-4 h-12 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none" />
+                              @if (q.options.length > 2) {
+                                <button type="button" (click)="removeOption(qIdx, oIdx)" title="Remove option" class="text-slate-400 hover:text-rose-500 inline-flex items-center">
+                                  <app-icon name="X" [size]="16"></app-icon>
+                                </button>
+                              }
+                            </div>
+                          }
+                        </div>
+                        @if (q.options.length < 6) {
+                          <button type="button" (click)="addOption(qIdx)" class="text-indigo-600 text-[10px] font-black uppercase tracking-widest inline-flex items-center gap-1">
+                            <app-icon name="Plus" [size]="14"></app-icon> Add option
+                          </button>
+                        }
+                      </div>
+
+                      <div class="space-y-6">
+                        <div>
+                          <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Correct Answer</label>
+                          <select [(ngModel)]="q.correctAnswer" [name]="'qCorrect' + qIdx" class="w-full h-12 bg-white border border-slate-200 rounded-xl px-4 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-bold cursor-pointer">
+                            <option value="">Select Correct Option</option>
+                            @for (opt of q.options; track $index; let i = $index) {
+                              <option [value]="opt">Option {{ optionLabels[i] ?? (i + 1) }}{{ opt ? ': ' + opt : '' }}</option>
+                            }
+                          </select>
+                        </div>
+                        <div>
+                          <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Marks</label>
+                          <input type="number" min="0" [(ngModel)]="q.marks" [name]="'qMarks' + qIdx" class="w-full bg-white border border-slate-200 rounded-xl px-4 h-12 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-bold" />
+                        </div>
+                      </div>
+                    </div>
+                  } @else {
+                    <div>
+                      <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1 mb-2">Marks</label>
+                      <input type="number" min="0" [(ngModel)]="q.marks" [name]="'qMarksW' + qIdx" class="w-full md:w-48 bg-white border border-slate-200 rounded-xl px-4 h-12 text-slate-900 focus:ring-2 focus:ring-indigo-500/50 outline-none font-bold" />
+                      <p class="text-xs font-bold text-slate-400 mt-2 italic">Written question — students type their answer; no options or correct answer needed.</p>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-6 pt-10 border-t border-slate-100">
+          <button type="button" (click)="showForm = false" class="text-slate-500 hover:text-slate-900 uppercase font-black text-[10px] tracking-widest h-14 px-8">Cancel</button>
+          <button type="submit" class="btn-primary h-14 px-12 rounded-2xl shadow-2xl shadow-indigo-600/30 inline-flex items-center gap-2">
+            <app-icon name="Save" [size]="20"></app-icon> Save Assessment
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+}

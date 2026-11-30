@@ -1,0 +1,238 @@
+@if (loading()) {
+  <div class="flex flex-col items-center justify-center min-h-[60vh]">
+    <div class="w-12 h-12 border-4 border-indigo-500/20 border-t-indigo-500 rounded-full animate-spin mb-4"></div>
+    <p class="text-slate-500 font-bold uppercase tracking-widest text-[10px]">Loading Instructor Analytics...</p>
+  </div>
+} @else {
+  <div class="max-w-[1600px] mx-auto space-y-10">
+    <!-- Header -->
+    <header class="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-4 border-b border-slate-100">
+      <div class="space-y-4">
+        <nav class="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
+          <a routerLink="/teacher" class="hover:text-indigo-600 transition-colors">Home</a>
+          <app-icon name="ChevronRight" [size]="10"></app-icon>
+          <span class="text-indigo-600">Dashboard</span>
+        </nav>
+        <div>
+          <h1 class="text-5xl font-black text-slate-900 tracking-tighter italic uppercase">
+            Instructor <span class="text-indigo-600">Dashboard</span>
+          </h1>
+          <p class="text-slate-400 font-bold italic mt-1">Manage your academic performance and student engagement.</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-6 bg-slate-50 p-4 rounded-[2rem] border border-slate-100 shadow-sm">
+        <div class="text-right">
+          <div class="text-base font-black text-slate-900 tracking-tight">{{ data()?.teacherInfo?.fullName }}</div>
+          <div class="text-[10px] font-black text-indigo-500 uppercase tracking-widest leading-none mt-1">
+            {{ data()?.teacherInfo?.specialization || 'Professional Instructor' }}
+          </div>
+          @if (qualification()) {
+            <div class="text-[9px] font-bold text-slate-400 uppercase tracking-tighter mt-1 italic">
+              {{ qualification() }}
+            </div>
+          }
+        </div>
+        <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl font-black shadow-lg shadow-indigo-600/20 border-2 border-white">
+          {{ initial(data()?.teacherInfo?.fullName) }}
+        </div>
+      </div>
+    </header>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      <div class="glass-card p-6 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Total Courses</p>
+          <h3 class="text-3xl font-black text-slate-900">{{ data()?.stats?.totalCourses || 0 }}</h3>
+          <p class="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-tighter">{{ data()?.stats?.publishedCourses || 0 }} Published Courses</p>
+        </div>
+        <div class="bg-blue-50 text-blue-600 p-4 rounded-2xl"><app-icon name="BookOpen" [size]="24"></app-icon></div>
+      </div>
+      <div class="glass-card p-6 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Total Students</p>
+          <h3 class="text-3xl font-black text-slate-900">{{ data()?.stats?.totalStudents || 0 }}</h3>
+          <p class="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-tighter">Active Learners</p>
+        </div>
+        <div class="bg-indigo-50 text-indigo-600 p-4 rounded-2xl"><app-icon name="Users" [size]="24"></app-icon></div>
+      </div>
+      <div class="glass-card p-6 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Total Earnings</p>
+          <h3 class="text-3xl font-black text-slate-900">৳{{ (data()?.stats?.totalRevenue || 0).toLocaleString() }}</h3>
+          <p class="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-tighter">Rating: {{ data()?.stats?.averageRating || '4.8' }} &#9733;</p>
+        </div>
+        <div class="bg-emerald-50 text-emerald-600 p-4 rounded-2xl"><app-icon name="TrendingUp" [size]="24"></app-icon></div>
+      </div>
+      <div class="glass-card p-6 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Total Lessons</p>
+          <h3 class="text-3xl font-black text-slate-900">{{ data()?.stats?.totalLessons || 0 }}</h3>
+          <p class="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-tighter">Dynamic Contents</p>
+        </div>
+        <div class="bg-amber-50 text-amber-600 p-4 rounded-2xl"><app-icon name="Star" [size]="24"></app-icon></div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+      <!-- Revenue Overview (bar breakdown; React used a recharts AreaChart, no chart lib is available in Angular) -->
+      <div class="lg:col-span-2 glass-card p-10">
+        <div class="flex items-center justify-between mb-10">
+          <div>
+            <h3 class="text-2xl font-black text-slate-900 italic uppercase tracking-tighter">Revenue Overview</h3>
+            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Annual performance metrics</p>
+          </div>
+          <div class="px-4 py-2 bg-slate-50 border border-slate-100 rounded-xl text-[10px] font-black text-slate-500 uppercase tracking-widest">This Year</div>
+        </div>
+
+        <div class="mb-6">
+          <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Revenue</p>
+          <p class="text-3xl font-black text-emerald-600">৳{{ (data()?.revenueData?.totalRevenue || 0).toLocaleString() }}</p>
+        </div>
+
+        @if ((data()?.revenueData?.monthlyBreakdown?.length ?? 0) > 0) {
+          <div class="space-y-4">
+            @for (row of data()?.revenueData?.monthlyBreakdown ?? []; track row.month) {
+              <div>
+                <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-1">
+                  <span>{{ row.month }}</span>
+                  <span>৳{{ row.revenue.toLocaleString() }}</span>
+                </div>
+                <div class="h-3 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-indigo-600 rounded-full" [style.width.%]="barWidth(row.revenue)"></div>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="flex flex-col items-center justify-center text-center p-10 bg-slate-50 rounded-[2rem] border border-dashed border-slate-200">
+            <app-icon name="TrendingUp" [size]="40"></app-icon>
+            <p class="text-sm font-bold text-slate-400 italic mt-4">No revenue data yet.</p>
+          </div>
+        }
+      </div>
+
+      <!-- Recent Enrollments -->
+      <div class="glass-card p-10 flex flex-col">
+        <div class="flex items-center justify-between mb-10">
+          <div>
+            <h3 class="text-2xl font-black text-slate-900 italic uppercase tracking-tighter">Recent Students</h3>
+            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Latest enrollment insights</p>
+          </div>
+          <a routerLink="/teacher/courses" class="text-[10px] font-black text-indigo-600 uppercase tracking-widest border-b-2 border-indigo-600/20 hover:border-indigo-600 transition-all">View All</a>
+        </div>
+
+        <div class="space-y-6 flex-1 overflow-y-auto pr-2">
+          @if ((data()?.recentEnrollments?.length ?? 0) > 0) {
+            @for (item of data()?.recentEnrollments ?? []; track $index) {
+              <div class="flex items-center gap-5 group p-4 rounded-2xl hover:bg-slate-50 transition-all border border-transparent hover:border-slate-100">
+                <div class="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-black text-sm overflow-hidden group-hover:scale-110 transition-transform uppercase">
+                  {{ initial(item.studentName) }}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <h4 class="text-sm font-black text-slate-900 truncate">{{ item.studentName }}</h4>
+                  <p class="text-[10px] font-black text-indigo-600 uppercase tracking-tighter truncate mt-0.5">{{ item.courseTitle }}</p>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-[12px] font-black text-slate-900">{{ item.progress }}%</div>
+                  <p class="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{{ fmtDate(item.enrolledAt) }}</p>
+                </div>
+              </div>
+            }
+          } @else {
+            <div class="flex-1 flex flex-col items-center justify-center text-center p-10 bg-slate-50 rounded-[2rem] border border-dashed border-slate-200">
+              <app-icon name="Users" [size]="40"></app-icon>
+              <p class="text-sm font-bold text-slate-400 italic mt-4">No recent enrollments to show.</p>
+            </div>
+          }
+        </div>
+
+        <a routerLink="/teacher/courses" class="w-full mt-10 text-[10px] font-black uppercase tracking-[0.3em] border border-slate-200 h-14 rounded-2xl flex items-center justify-center gap-2 hover:bg-slate-900 hover:text-white transition-all">
+          Instructor Directory <app-icon name="ChevronRight" [size]="14"></app-icon>
+        </a>
+      </div>
+    </div>
+
+    <!-- Course Performance Table -->
+    <div class="glass-card overflow-hidden">
+      <div class="p-10 border-b border-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+          <h3 class="text-2xl font-black text-slate-900 italic uppercase tracking-tighter">Course Performance Analytics</h3>
+          <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Complete curriculum performance report</p>
+        </div>
+        <a routerLink="/teacher/create" class="btn-primary h-12 px-8 rounded-xl shadow-xl shadow-indigo-600/10 text-[10px] font-black uppercase tracking-widest inline-flex items-center gap-2">
+          <app-icon name="Plus" [size]="16"></app-icon> New Course
+        </a>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50/50">
+              <th class="p-8 text-[10px] font-black text-slate-400 uppercase tracking-widest">Course Details</th>
+              <th class="p-8 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Students</th>
+              <th class="p-8 text-[10px] font-black text-slate-400 uppercase tracking-widest">Revenue</th>
+              <th class="p-8 text-[10px] font-black text-slate-400 uppercase tracking-widest">Curriculum</th>
+              <th class="p-8 text-[10px] font-black text-slate-400 uppercase tracking-widest">Progress</th>
+              <th class="p-8 text-[10px] font-black text-slate-400 uppercase tracking-widest">Created</th>
+              <th class="p-8 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-50">
+            @for (course of analytics(); track course.courseId) {
+              <tr class="hover:bg-slate-50/50 transition-colors group">
+                <td class="p-8">
+                  <div class="flex items-center gap-6">
+                    <div class="w-20 h-14 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+                      <img [src]="thumb(course.thumbnailUrl)" [alt]="course.courseTitle" class="w-full h-full object-cover" />
+                    </div>
+                    <div class="min-w-0">
+                      <span class="text-sm font-black text-slate-900 line-clamp-1 italic uppercase tracking-tight">{{ course.courseTitle }}</span>
+                      <div class="flex items-center gap-2 mt-1">
+                        <span class="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">ID: #{{ course.courseId }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td class="p-8 text-center">
+                  <div class="inline-flex items-center px-4 py-1 rounded-full bg-indigo-50 text-indigo-600 text-[11px] font-black uppercase tracking-widest">{{ course.enrolledStudents }}</div>
+                </td>
+                <td class="p-8">
+                  <div class="text-sm font-black text-emerald-600">৳{{ course.revenue.toLocaleString() }}</div>
+                  <p class="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">Net Total</p>
+                </td>
+                <td class="p-8">
+                  <div class="flex flex-col gap-1">
+                    <div class="text-[11px] font-black text-slate-900 uppercase tracking-tighter">{{ course.totalLessons ?? 0 }} Lessons</div>
+                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{{ course.totalExams ?? 0 }} Exams</div>
+                  </div>
+                </td>
+                <td class="p-8">
+                  <div class="flex items-center gap-4 w-40">
+                    <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden shadow-inner">
+                      <div class="h-full bg-indigo-600 rounded-full shadow-lg shadow-indigo-600/30" [style.width.%]="course.averageProgress || 0"></div>
+                    </div>
+                    <span class="text-[11px] font-black text-slate-900">{{ math.round(course.averageProgress || 0) }}%</span>
+                  </div>
+                </td>
+                <td class="p-8">
+                  <div class="text-[11px] font-black text-slate-600 uppercase tracking-tighter">{{ fmtDate(course.createdAt) }}</div>
+                </td>
+                <td class="p-8">
+                  <div class="flex justify-end gap-3">
+                    <a [routerLink]="['/teacher/students', course.courseId]" class="font-black text-[9px] uppercase tracking-widest border border-slate-100 h-9 px-4 rounded-lg inline-flex items-center hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-200">Students</a>
+                    <a [routerLink]="['/teacher/manage-course', course.courseId]" class="font-black text-[9px] uppercase tracking-widest border border-slate-100 h-9 px-4 rounded-lg inline-flex items-center hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200">Manage</a>
+                    <a [routerLink]="['/teacher/exams', course.courseId]" class="font-black text-[9px] uppercase tracking-widest border border-slate-100 h-9 px-4 rounded-lg inline-flex items-center hover:bg-amber-50 hover:text-amber-600 hover:border-amber-200">Exams</a>
+                  </div>
+                </td>
+              </tr>
+            }
+            @if (analytics().length === 0) {
+              <tr><td colspan="7" class="p-10 text-center text-sm font-bold text-slate-400 italic">No courses yet. Create your first course to see analytics here.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+}

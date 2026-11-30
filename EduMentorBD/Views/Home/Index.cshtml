@@ -1,0 +1,192 @@
+﻿@model IEnumerable<EduMentorBD.Domain.Entities.Course>
+
+@{
+    ViewData["Title"] = "Home - Learn Anything, Anywhere";
+}
+
+<div class="position-relative text-center bg-dark text-white mb-5"
+     style="background-image: url('https://images.unsplash.com/photo-1523240795612-9a054b0db644?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80'); background-size: cover; background-position: center; height: 500px;">
+
+    <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark opacity-75"></div>
+
+    <div class="position-relative container h-100 d-flex flex-column justify-content-center align-items-center">
+        <h1 class="display-3 fw-bold mb-3">Master Your Exams with EduMentor</h1>
+        <p class="lead mb-4 w-75 mx-auto">
+            The #1 Platform for SSC, HSC, and Admission Preparation in Bangladesh.
+            Live classes, real-time exams, and expert mentors.
+        </p>
+        <div class="d-flex gap-3">
+            <a href="/Auth/Register" class="btn btn-danger btn-lg px-5 py-3 fw-bold rounded-pill">
+                Get Started Free <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+            <a href="#courses" class="btn btn-outline-light btn-lg px-5 py-3 fw-bold rounded-pill">
+                View Courses
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">Pick Your Goal</h2>
+        <p class="text-muted">Choose your category to find the best resources</p>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center py-4 hover-effect">
+                <div class="card-body">
+                    <i class="fas fa-book-reader fa-3x text-primary mb-3"></i>
+                    <h5 class="fw-bold">SSC Academic</h5>
+                    <a href="#" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center py-4 hover-effect">
+                <div class="card-body">
+                    <i class="fas fa-graduation-cap fa-3x text-success mb-3"></i>
+                    <h5 class="fw-bold">HSC Academic</h5>
+                    <a href="#" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center py-4 hover-effect">
+                <div class="card-body">
+                    <i class="fas fa-university fa-3x text-warning mb-3"></i>
+                    <h5 class="fw-bold">University Admission</h5>
+                    <a href="#" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center py-4 hover-effect">
+                <div class="card-body">
+                    <i class="fas fa-laptop-code fa-3x text-info mb-3"></i>
+                    <h5 class="fw-bold">Skills Development</h5>
+                    <a href="#" class="stretched-link"></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="bg-light py-5" id="courses">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold">Popular Courses</h2>
+            <a href="#" class="text-decoration-none fw-bold">View All <i class="fas fa-angle-right"></i></a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var course in Model.Take(3)) // Show only top 3
+                {
+                    <div class="col">
+                        <div class="card h-100 shadow-sm border-0 rounded-3 overflow-hidden">
+                            <div class="position-relative">
+                                <img src="@(string.IsNullOrEmpty(course.ThumbnailUrl) ? "https://via.placeholder.com/400x250" : course.ThumbnailUrl)"
+                                     class="card-img-top" alt="@course.Title" style="height: 200px; object-fit: cover;">
+                                <span class="badge bg-danger position-absolute top-0 end-0 m-3">Best Seller</span>
+                            </div>
+
+                            <div class="card-body">
+                                <small class="text-muted text-uppercase fw-bold">@course.Category</small>
+                                <h5 class="card-title fw-bold mt-1">@course.Title</h5>
+                                <p class="card-text text-muted small">
+                                    @(course.Description?.Length > 80 ? course.Description.Substring(0, 80) + "..." : course.Description)
+                                </p>
+
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="d-flex text-warning small me-2">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star-half-alt"></i>
+                                    </div>
+                                    <span class="text-muted small">(4.8)</span>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5 class="text-primary fw-bold mb-0">৳@course.Price</h5>
+                                    <a href="#" class="btn btn-outline-primary btn-sm rounded-pill px-3">Details</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm border-0">
+                        <img src="https://via.placeholder.com/400x250/0d6efd/ffffff?text=HSC+Physics" class="card-img-top">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold">HSC Physics 1st Paper</h5>
+                            <p class="text-muted">Master vector, dynamics, and energy with expert visuals.</p>
+                            <h5 class="text-primary fw-bold">৳1,500</h5>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100 shadow-sm border-0">
+                        <img src="https://via.placeholder.com/400x250/198754/ffffff?text=SSC+Math" class="card-img-top">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold">SSC General Math</h5>
+                            <p class="text-muted">Complete solution for Algebra and Geometry.</p>
+                            <h5 class="text-primary fw-bold">৳1,200</h5>
+                        </div>
+                    </div>
+                </div>
+                <div class="col">
+                    <div class="card h-100 shadow-sm border-0">
+                        <img src="https://via.placeholder.com/400x250/dc3545/ffffff?text=English+Spoken" class="card-img-top">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold">Spoken English Pro</h5>
+                            <p class="text-muted">Become fluent in English in just 3 months.</p>
+                            <h5 class="text-primary fw-bold">৳850</h5>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="bg-dark text-white py-5">
+    <div class="container text-center">
+        <div class="row">
+            <div class="col-md-3">
+                <h2 class="fw-bold text-warning">50k+</h2>
+                <p>Happy Students</p>
+            </div>
+            <div class="col-md-3">
+                <h2 class="fw-bold text-warning">120+</h2>
+                <p>Expert Teachers</p>
+            </div>
+            <div class="col-md-3">
+                <h2 class="fw-bold text-warning">500+</h2>
+                <p>Video Courses</p>
+            </div>
+            <div class="col-md-3">
+                <h2 class="fw-bold text-warning">1M+</h2>
+                <p>Minutes Watched</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-effect {
+        transition: transform 0.3s ease;
+        cursor: pointer;
+    }
+
+        .hover-effect:hover {
+            transform: translateY(-10px);
+            background-color: #f8f9fa;
+        }
+</style>

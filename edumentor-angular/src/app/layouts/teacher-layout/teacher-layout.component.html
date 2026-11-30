@@ -1,0 +1,8 @@
+<div class="flex min-h-screen bg-white text-slate-900">
+  <app-sidebar [items]="navItems" roleName="Instructor"></app-sidebar>
+  <main class="flex-1 min-w-0 overflow-y-auto">
+    <div class="p-4 md:p-8 lg:p-10 max-w-7xl mx-auto">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>
