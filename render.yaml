@@ -3,7 +3,7 @@
 # service from this repo. Do not commit real secrets here.
 services:
   - type: web
-    name: edumentor-api
+    name: edumentorbd-api
     env: docker
     plan: free
     dockerfilePath: ./Dockerfile
@@ -18,8 +18,8 @@ services:
       - key: JwtSettings__Key
         sync: false
       - key: JwtSettings__Issuer
-        value: https://edumentor-api.onrender.com
+        value: https://edumentorbd-api.onrender.com
       - key: JwtSettings__Audience
-        value: https://edumentor-api.onrender.com
+        value: https://edumentorbd-api.onrender.com
       - key: AllowedOrigins
         value: https://edumentorbd.vercel.app

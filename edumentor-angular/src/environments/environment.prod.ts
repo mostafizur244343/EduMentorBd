@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://edumentor-api.onrender.com/api',
-  apiBaseUrl: 'https://edumentor-api.onrender.com',
+  apiUrl: 'https://edumentorbd-api.onrender.com/api',
+  apiBaseUrl: 'https://edumentorbd-api.onrender.com',
 };
